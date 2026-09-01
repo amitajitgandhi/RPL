@@ -6,6 +6,7 @@
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/rules", "dest": "/index.html" },
     { "src": "/schedule", "dest": "/schedule.html" },
     { "src": "/register", "dest": "/register.html" },
