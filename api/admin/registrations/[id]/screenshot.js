@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data: reg, error } = await supabase
-      .from('registrations')
+      .from('rpl_registrations')
       .select('screenshot_path')
       .eq('id', id)
       .single();
@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
     }
 
     const { data: signed, error: signErr } = await supabase.storage
-      .from('screenshots')
+      .from('rpl-screenshots')
       .createSignedUrl(reg.screenshot_path, 60); // 60 seconds — just enough to open it
 
     if (signErr) throw signErr;

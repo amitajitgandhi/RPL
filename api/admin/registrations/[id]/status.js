@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
-      .from('registrations')
+      .from('rpl_registrations')
       .update({ status })
       .eq('id', id)
       .select()

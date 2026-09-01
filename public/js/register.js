@@ -100,7 +100,7 @@ async function uploadScreenshot(file) {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
   const path = `${crypto.randomUUID()}.${ext}`;
   const { error } = await supabaseClient.storage
-    .from('screenshots')
+    .from('rpl-screenshots')
     .upload(path, file, { contentType: file.type || 'image/jpeg' });
   if (error) throw error;
   return path;

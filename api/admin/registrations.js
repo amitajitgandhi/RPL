@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
-      .from('registrations')
+      .from('rpl_registrations')
       .select('*')
       .order('registered_at', { ascending: false });
 

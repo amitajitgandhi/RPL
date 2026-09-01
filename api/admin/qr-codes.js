@@ -11,13 +11,13 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     try {
       const { data, error } = await supabase
-        .from('qr_codes')
+        .from('rpl_qr_codes')
         .select('*')
         .order('uploaded_at', { ascending: true });
       if (error) throw error;
 
       const withUrls = data.map((q) => {
-        const { data: pub } = supabase.storage.from('qr-codes').getPublicUrl(q.storage_path);
+        const { data: pub } = supabase.storage.from('rpl-qr-codes').getPublicUrl(q.storage_path);
         return { ...q, url: pub.publicUrl };
       });
       return res.status(200).json(withUrls);
@@ -43,18 +43,18 @@ module.exports = async (req, res) => {
 
     try {
       const { error: uploadErr } = await supabase.storage
-        .from('qr-codes')
+        .from('rpl-qr-codes')
         .upload(path, buffer, { contentType: mimeType, upsert: false });
       if (uploadErr) throw uploadErr;
 
       const { data, error } = await supabase
-        .from('qr_codes')
+        .from('rpl_qr_codes')
         .insert({ storage_path: path, label: label || '', active: false })
         .select()
         .single();
       if (error) throw error;
 
-      const { data: pub } = supabase.storage.from('qr-codes').getPublicUrl(path);
+      const { data: pub } = supabase.storage.from('rpl-qr-codes').getPublicUrl(path);
       return res.status(201).json({ ...data, url: pub.publicUrl });
     } catch (err) {
       console.error(err);

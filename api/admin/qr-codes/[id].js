@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     const active = !!(req.body && req.body.active);
     try {
       const { data, error } = await supabase
-        .from('qr_codes')
+        .from('rpl_qr_codes')
         .update({ active })
         .eq('id', id)
         .select()
@@ -27,16 +27,16 @@ module.exports = async (req, res) => {
   if (req.method === 'DELETE') {
     try {
       const { data: existing, error: fetchErr } = await supabase
-        .from('qr_codes')
+        .from('rpl_qr_codes')
         .select('storage_path')
         .eq('id', id)
         .single();
       if (fetchErr || !existing) return res.status(404).json({ error: 'QR code not found.' });
 
-      const { error: delRowErr } = await supabase.from('qr_codes').delete().eq('id', id);
+      const { error: delRowErr } = await supabase.from('rpl_qr_codes').delete().eq('id', id);
       if (delRowErr) throw delRowErr;
 
-      await supabase.storage.from('qr-codes').remove([existing.storage_path]);
+      await supabase.storage.from('rpl-qr-codes').remove([existing.storage_path]);
 
       return res.status(200).json({ success: true });
     } catch (err) {

@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
-      .from('registrations')
+      .from('rpl_registrations')
       .insert({
         full_name: String(b.fullName).trim(),
         dob: String(b.dob).trim(),

@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
-      .from('qr_codes')
+      .from('rpl_qr_codes')
       .select('id, label, storage_path')
       .eq('active', true)
       .order('uploaded_at', { ascending: true });
@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     if (error) throw error;
 
     const codes = data.map((q) => {
-      const { data: pub } = supabase.storage.from('qr-codes').getPublicUrl(q.storage_path);
+      const { data: pub } = supabase.storage.from('rpl-qr-codes').getPublicUrl(q.storage_path);
       return { id: q.id, label: q.label, url: pub.publicUrl };
     });
 
