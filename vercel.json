@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/rules", "destination": "/index.html" },
     { "source": "/schedule", "destination": "/schedule.html" },
