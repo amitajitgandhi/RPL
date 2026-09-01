@@ -5,14 +5,12 @@
     { "src": "**/*.html", "use": "@vercel/static" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/rules", "dest": "/index.html" },
-    { "src": "/schedule", "dest": "/schedule.html" },
-    { "src": "/register", "dest": "/register.html" },
-    { "src": "/players", "dest": "/players.html" },
-    { "src": "/admin", "dest": "/admin.html" },
-    { "src": "/", "dest": "/index.html" },
-    { "handle": "filesystem" }
+  "rewrites": [
+    { "source": "/rules", "destination": "/index.html" },
+    { "source": "/schedule", "destination": "/schedule.html" },
+    { "source": "/register", "destination": "/register.html" },
+    { "source": "/players", "destination": "/players.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/", "destination": "/index.html" }
   ]
 }
