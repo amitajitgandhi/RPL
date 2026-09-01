@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RPL – Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="public/css/site-theme.css" rel="stylesheet" />
+</head>
+<body>
+
+<input type="checkbox" id="navToggle" class="nav-toggle" />
+<label for="navToggle" class="hamburger-btn" aria-label="Toggle menu"><span></span><span></span><span></span></label>
+<label for="navToggle" class="nav-backdrop"></label>
+<nav class="nav-drawer">
+  <a href="/rules"    class="nav-btn">📋 Rules</a>
+  <a href="/schedule" class="nav-btn">📅 Schedule</a>
+  <a href="/register" class="nav-btn active">📝 Register</a>
+  <a href="/players"  class="nav-btn">🏏 Players</a>
+  <a href="/admin"    class="nav-btn">🔒 Admin</a>
+</nav>
+
+<header class="hero">
+  <div class="badge">📝 Player Registration</div>
+  <h1 class="hero-title">Ramseen Premier League<br/>(RPL)</h1>
+  <div class="hero-meta">
+    <span>📅 <strong id="metaDates">Loading…</strong></span>
+    <span>📍 <strong id="metaVenue">Loading…</strong></span>
+    <span>⏳ Register by <strong id="metaDeadline">Loading…</strong></span>
+  </div>
+  <div class="hero-divider"></div>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <h2>Player Details</h2>
+    <form id="regForm">
+      <div class="grid-2">
+        <div class="field">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="fullName" required />
+        </div>
+        <div class="field">
+          <label for="dob">Date of Birth *</label>
+          <input type="date" id="dob" name="dob" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="gender">Gender *</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select…</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="playingRole">Playing Role *</label>
+          <select id="playingRole" name="playingRole" required>
+            <option value="">Select…</option>
+            <option>Batsman</option>
+            <option>Bowler</option>
+            <option>All-rounder</option>
+            <option>Wicket-keeper</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="phone">Phone Number *</label>
+          <input type="tel" id="phone" name="phone" placeholder="+91 9XXXXXXXXX" required />
+        </div>
+        <div class="field">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Address *</label>
+        <textarea id="address" name="address" rows="2" required></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tshirtSize">T-Shirt Size *</label>
+          <select id="tshirtSize" name="tshirtSize" required>
+            <option value="">Select…</option>
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+            <option>XXL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="previousTeam">Previous Team / Experience <span class="hint">(optional)</span></label>
+          <input type="text" id="previousTeam" name="previousTeam" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="emergencyName">Emergency Contact Name *</label>
+          <input type="text" id="emergencyName" name="emergencyName" required />
+        </div>
+        <div class="field">
+          <label for="emergencyPhone">Emergency Contact Phone *</label>
+          <input type="tel" id="emergencyPhone" name="emergencyPhone" required />
+        </div>
+      </div>
+
+      <div class="notice">
+        🪪 Please carry a valid age/ID proof on match day — it may be needed for verification.
+        Please double-check all details before paying.
+      </div>
+
+      <h2 style="margin-top:26px;">Payment</h2>
+
+      <div class="pay-box">
+        <div id="qrGallery" class="qr-gallery">
+          <div class="qr-loading">Loading payment QR code…</div>
+        </div>
+        <div class="pay-details">
+          <div class="fee-label">Registration Fee</div>
+          <div class="fee" id="feeAmount">…</div>
+          <div class="fine-print">Refund not allowed.</div>
+          <div style="margin-top:10px; color: var(--muted); font-size:.8rem;">
+            Scan a QR code above to pay, then upload your payment screenshot below —
+            we'll try to auto-read the transaction ID for you.
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label for="paymentScreenshot">Payment Screenshot *</label>
+        <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" required />
+        <div id="ocrStatus" class="ocr-status"></div>
+      </div>
+
+      <div class="field">
+        <label for="upiRef">UPI Transaction / Reference ID *
+          <span class="hint">(auto-filled from your screenshot when possible — please double-check it)</span>
+        </label>
+        <input type="text" id="upiRef" placeholder="e.g. 123456789012" required />
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="confirmCorrect" required />
+        <label for="confirmCorrect" style="margin:0;">I confirm the details above are correct.</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="agreeTC" required />
+        <label for="agreeTC" style="margin:0;">I agree to all terms and conditions.</label>
+      </div>
+
+      <div id="formMsg" class="msg"></div>
+      <button type="submit" class="btn-submit" id="submitBtn">Submit Registration</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Queries</h2>
+    <p style="color: var(--muted); font-size: .85rem;">
+      For registration issues, contact <strong id="orgName" style="color:var(--text);">…</strong> —
+      <strong id="orgPhone" style="color:var(--text);">…</strong>
+    </p>
+  </div>
+</div>
+
+<footer>
+  <p>Official Player Registration &nbsp;•&nbsp; &copy; RPL Committee</p>
+  <p>Designed with ❤️ by <span class="pill pill-gold">Amit Gandhi</span></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="public/js/register.js"></script>
+</body>
+</html>

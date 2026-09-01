@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RPL Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="public/css/site-theme.css" rel="stylesheet" />
+</head>
+<body>
+
+<input type="checkbox" id="navToggle" class="nav-toggle" />
+<label for="navToggle" class="hamburger-btn" aria-label="Toggle menu"><span></span><span></span><span></span></label>
+<label for="navToggle" class="nav-backdrop"></label>
+<nav class="nav-drawer">
+  <a href="/rules"    class="nav-btn">📋 Rules</a>
+  <a href="/schedule" class="nav-btn">📅 Schedule</a>
+  <a href="/register" class="nav-btn">📝 Register</a>
+  <a href="/players"  class="nav-btn">🏏 Players</a>
+  <a href="/admin"    class="nav-btn active">🔒 Admin</a>
+</nav>
+
+<header class="hero" style="padding-bottom:28px;">
+  <div class="badge">🔒 Admin</div>
+  <h1 class="hero-title" style="font-size:clamp(1.8rem,6vw,2.8rem);">Ramseen Premier League (RPL)</h1>
+  <p class="hero-sub">Admin Dashboard</p>
+  <div class="hero-divider"></div>
+</header>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginView" class="login-wrap">
+  <div class="panel">
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" required autocomplete="current-password" />
+      </div>
+      <div id="loginMsg" class="msg"></div>
+      <button type="submit" class="btn-submit">Log In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD (hidden until authenticated) ══ -->
+<div id="dashboardView" class="container wide" hidden>
+  <div class="toolbar" style="align-items:center;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn gold" href="#" id="exportBtn">⬇ Export CSV</a>
+      <a class="btn" href="/register">View Registration Page</a>
+    </div>
+    <button class="btn" id="logoutBtn">Log Out</button>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="label">Total Registrations</div>
+      <div class="value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Confirmed</div>
+      <div class="value" id="statVerified">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Pending</div>
+      <div class="value" id="statPending">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Fees Collected (Confirmed)</div>
+      <div class="value" id="statFees">₹0</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Payment QR Codes</h2>
+    <p class="note">Upload the QR codes players can pay to. Toggle "Show on page" for the ones (and however many) you want visible on the registration form right now.</p>
+    <div id="qrAdminGrid" class="qr-admin-grid"></div>
+    <form id="qrUploadForm" class="upload-row">
+      <input type="file" id="qrFile" accept="image/*" required />
+      <input type="text" id="qrLabel" placeholder="Label (optional, e.g. HDFC Bank)" />
+      <button type="submit" class="btn gold small">Upload QR Code</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <input type="search" id="searchBox" placeholder="Search by name, phone, email…" />
+      <span style="align-self:center; color:var(--muted); font-size:.8rem;" id="countLabel"></span>
+    </div>
+    <div class="table-wrap" id="tableHolder"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Internal Admin Tool &nbsp;•&nbsp; &copy; RPL Committee</p>
+</footer>
+
+<script src="public/js/admin.js"></script>
+</body>
+</html>
