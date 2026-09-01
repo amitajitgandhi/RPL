@@ -20,9 +20,9 @@ module.exports = async (req, res) => {
     if (error) throw error;
 
     const columns = [
-      'id', 'registered_at', 'full_name', 'dob', 'gender', 'phone', 'email', 'address',
-      'tshirt_size', 'playing_role', 'previous_team', 'emergency_name', 'emergency_phone',
-      'upi_ref', 'fee_paid', 'status',
+      'id', 'registered_at', 'full_name', 'mobile_number', 'dob', 'skillset', 'bowling_arm',
+      'batting_style', 'cricheroes_link', 'jersey_name', 'jersey_number', 'jersey_size',
+      'payment_id', 'fee_paid', 'photo_path', 'screenshot_path', 'status',
     ];
     const lines = [columns.join(',')];
     for (const row of data) {

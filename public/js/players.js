@@ -22,10 +22,11 @@ async function loadPlayers() {
         (p, i) => `
         <tr>
           <td>${i + 1}</td>
+          <td>${p.photo_url ? `<img src="${p.photo_url}" alt="${escapeHtml(p.full_name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;" />` : ''}</td>
           <td>${escapeHtml(p.full_name)}</td>
-          <td>${escapeHtml(p.playing_role)}</td>
-          <td>${escapeHtml(p.tshirt_size)}</td>
-          <td>${escapeHtml(p.previous_team) || '—'}</td>
+          <td>${escapeHtml(p.skillset)}</td>
+          <td>${escapeHtml(p.jersey_name)} #${escapeHtml(p.jersey_number)}</td>
+          <td>${escapeHtml(p.jersey_size)}</td>
         </tr>
       `
       )
@@ -34,7 +35,7 @@ async function loadPlayers() {
     holder.innerHTML = `
       <table class="data-table">
         <thead>
-          <tr><th>#</th><th>Name</th><th>Role</th><th>Size</th><th>Previous Team / Experience</th></tr>
+          <tr><th>#</th><th></th><th>Name</th><th>Skillset</th><th>Jersey</th><th>Size</th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>

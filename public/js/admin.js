@@ -91,14 +91,16 @@ function renderTable(entries) {
       <tr>
         <td>${fmtDate(e.registered_at)}</td>
         <td>${escapeHtml(e.full_name)}</td>
+        <td>${escapeHtml(e.mobile_number)}</td>
         <td>${escapeHtml(e.dob)}</td>
-        <td>${escapeHtml(e.gender)}</td>
-        <td>${escapeHtml(e.playing_role)}</td>
-        <td>${escapeHtml(e.phone)}</td>
-        <td>${escapeHtml(e.email)}</td>
-        <td>${escapeHtml(e.tshirt_size)}</td>
-        <td>${escapeHtml(e.upi_ref)}</td>
+        <td>${escapeHtml(e.skillset)}</td>
+        <td>${escapeHtml(e.bowling_arm)}</td>
+        <td>${escapeHtml(e.batting_style)}</td>
+        <td>${escapeHtml(e.jersey_name)} #${escapeHtml(e.jersey_number)} (${escapeHtml(e.jersey_size)})</td>
+        <td>${e.cricheroes_link ? `<a href="${escapeHtml(e.cricheroes_link)}" target="_blank" rel="noopener">Link</a>` : '—'}</td>
+        <td>${escapeHtml(e.payment_id)}</td>
         <td>₹${e.fee_paid}</td>
+        <td>${e.photo_path ? `<button class="btn small view-photo" data-id="${e.id}">View</button>` : '—'}</td>
         <td>${e.screenshot_path ? `<button class="btn small view-screenshot" data-id="${e.id}">View</button>` : '—'}</td>
         <td>
           <select class="status-select ${e.status === 'Confirmed' ? 'pill-green' : 'pill-gold'}" data-id="${e.id}" style="background:transparent; border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-family:var(--font-ui); font-size:.72rem; font-weight:700; color:${e.status === 'Confirmed' ? '#86efac' : 'var(--gold)'};">
@@ -114,8 +116,9 @@ function renderTable(entries) {
     <table class="data-table">
       <thead>
         <tr>
-          <th>Registered</th><th>Name</th><th>DOB</th><th>Gender</th><th>Role</th>
-          <th>Phone</th><th>Email</th><th>Size</th><th>UPI Ref</th><th>Fee</th><th>Screenshot</th><th>Status</th>
+          <th>Registered</th><th>Name</th><th>Mobile</th><th>DOB</th><th>Skillset</th>
+          <th>Bowling Arm</th><th>Batting Style</th><th>Jersey</th><th>Cric Heroes</th>
+          <th>Payment ID</th><th>Fee</th><th>Photo</th><th>Screenshot</th><th>Status</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -145,13 +148,24 @@ function renderTable(entries) {
       }
     });
   });
+
+  holder.querySelectorAll('.view-photo').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const entry = allEntries.find((e) => String(e.id) === String(btn.dataset.id));
+      if (entry && entry.photo_path) {
+        window.open(`${window.__RPL_PHOTO_BASE__}${entry.photo_path}`, '_blank', 'noopener');
+      } else {
+        alert('No photo on file.');
+      }
+    });
+  });
 }
 
 function applyFilter() {
   const q = document.getElementById('searchBox').value.trim().toLowerCase();
   if (!q) return renderTable(allEntries);
   const filtered = allEntries.filter((e) =>
-    [e.full_name, e.phone, e.email, e.upi_ref].some((f) => String(f || '').toLowerCase().includes(q))
+    [e.full_name, e.mobile_number, e.payment_id, e.jersey_name].some((f) => String(f || '').toLowerCase().includes(q))
   );
   renderTable(filtered);
 }
@@ -263,7 +277,18 @@ async function handleQrUpload(e) {
 
 // ---------- init ----------
 
+async function loadPhotoBase() {
+  try {
+    const res = await fetch('/api/config');
+    const cfg = await res.json();
+    window.__RPL_PHOTO_BASE__ = `${cfg.supabaseUrl}/storage/v1/object/public/rpl-photos/`;
+  } catch (err) {
+    window.__RPL_PHOTO_BASE__ = '';
+  }
+}
+
 function initDashboard() {
+  loadPhotoBase();
   loadRegistrations();
   loadQrAdmin();
 }

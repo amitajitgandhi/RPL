@@ -42,76 +42,87 @@
           <input type="text" id="fullName" name="fullName" required />
         </div>
         <div class="field">
+          <label for="mobileNumber">Mobile Number *</label>
+          <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="+91 9XXXXXXXXX" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
           <label for="dob">Date of Birth *</label>
           <input type="date" id="dob" name="dob" required />
         </div>
-      </div>
-
-      <div class="grid-2">
         <div class="field">
-          <label for="gender">Gender *</label>
-          <select id="gender" name="gender" required>
-            <option value="">Select…</option>
-            <option>Male</option>
-            <option>Female</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="playingRole">Playing Role *</label>
-          <select id="playingRole" name="playingRole" required>
-            <option value="">Select…</option>
+          <label for="skillset">Skillset *</label>
+          <select id="skillset" name="skillset" required>
+            <option value="">Select your skillset</option>
             <option>Batsman</option>
             <option>Bowler</option>
-            <option>All-rounder</option>
-            <option>Wicket-keeper</option>
+            <option>All Rounder</option>
           </select>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label for="phone">Phone Number *</label>
-          <input type="tel" id="phone" name="phone" placeholder="+91 9XXXXXXXXX" required />
+          <label for="bowlingArm">Bowling Arm *</label>
+          <select id="bowlingArm" name="bowlingArm" required>
+            <option value="">Select bowling arm</option>
+            <option>Left Arm</option>
+            <option>Right Arm</option>
+          </select>
         </div>
         <div class="field">
-          <label for="email">Email *</label>
-          <input type="email" id="email" name="email" required />
+          <label for="battingStyle">Batting Style *</label>
+          <select id="battingStyle" name="battingStyle" required>
+            <option value="">Select batting style</option>
+            <option>Left Handed</option>
+            <option>Right Handed</option>
+          </select>
         </div>
       </div>
 
       <div class="field">
-        <label for="address">Address *</label>
-        <textarea id="address" name="address" rows="2" required></textarea>
+        <label for="photoUpload">Photo Upload *</label>
+        <input type="file" id="photoUpload" name="photoUpload" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif" required />
+        <div class="hint">Click to upload photo — JPG, JPEG, PNG, HEIC. Max size: 10MB</div>
+        <div id="photoStatus" class="ocr-status"></div>
       </div>
+
+      <div class="field">
+        <label for="cricheroesLink">Cric Heroes Link *</label>
+        <input type="url" id="cricheroesLink" name="cricheroesLink" placeholder="https://cricheroes.in/player-profile/12345/your-name" required />
+        <div class="hint">Format: https://cricheroes.[in/com]/player-profile/[ID]/[name]</div>
+      </div>
+
+      <h2 style="margin-top:26px;">Jersey Details</h2>
 
       <div class="grid-2">
         <div class="field">
-          <label for="tshirtSize">T-Shirt Size *</label>
-          <select id="tshirtSize" name="tshirtSize" required>
-            <option value="">Select…</option>
-            <option>S</option>
-            <option>M</option>
-            <option>L</option>
-            <option>XL</option>
-            <option>XXL</option>
-          </select>
+          <label for="jerseyName">Name on Jersey *</label>
+          <input type="text" id="jerseyName" name="jerseyName" required />
         </div>
         <div class="field">
-          <label for="previousTeam">Previous Team / Experience <span class="hint">(optional)</span></label>
-          <input type="text" id="previousTeam" name="previousTeam" />
+          <label for="jerseyNumber">Number on Jersey *</label>
+          <input type="number" id="jerseyNumber" name="jerseyNumber" min="0" max="999" required />
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="emergencyName">Emergency Contact Name *</label>
-          <input type="text" id="emergencyName" name="emergencyName" required />
-        </div>
-        <div class="field">
-          <label for="emergencyPhone">Emergency Contact Phone *</label>
-          <input type="tel" id="emergencyPhone" name="emergencyPhone" required />
-        </div>
+      <div class="field">
+        <label for="jerseySize">Jersey Size *</label>
+        <select id="jerseySize" name="jerseySize" required>
+          <option value="">Select size</option>
+          <option value="XXS-32">XXS (32) - Kids</option>
+          <option value="XS-34">XS (34) - Kids/Adult</option>
+          <option value="S-36">S (36) - Kids/Adult</option>
+          <option value="M-38">M (38) - Adult</option>
+          <option value="L-40">L (40) - Adult</option>
+          <option value="XL-42">XL (42) - Adult</option>
+          <option value="XXL-44">XXL (44) - Adult</option>
+          <option value="XXXL-46">XXXL (46) - Adult</option>
+          <option value="XXXL-48">XXXL (48) - Adult</option>
+          <option value="XXXL-50">XXXL (50) - Adult</option>
+        </select>
       </div>
 
       <div class="notice">
@@ -131,22 +142,22 @@
           <div class="fine-print">Refund not allowed.</div>
           <div style="margin-top:10px; color: var(--muted); font-size:.8rem;">
             Scan a QR code above to pay, then upload your payment screenshot below —
-            we'll try to auto-read the transaction ID for you.
+            we'll try to auto-read the payment ID for you.
           </div>
         </div>
       </div>
 
       <div class="field" style="margin-top:16px;">
-        <label for="paymentScreenshot">Payment Screenshot *</label>
+        <label for="paymentScreenshot">Screenshot Upload *</label>
         <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" required />
         <div id="ocrStatus" class="ocr-status"></div>
       </div>
 
       <div class="field">
-        <label for="upiRef">UPI Transaction / Reference ID *
+        <label for="paymentId">Payment ID *
           <span class="hint">(auto-filled from your screenshot when possible — please double-check it)</span>
         </label>
-        <input type="text" id="upiRef" placeholder="e.g. 123456789012" required />
+        <input type="text" id="paymentId" placeholder="e.g. 123456789012" required />
       </div>
 
       <div class="checkbox-row">
@@ -168,7 +179,7 @@
     <h2>Queries</h2>
     <p style="color: var(--muted); font-size: .85rem;">
       For registration issues, contact <strong id="orgName" style="color:var(--text);">…</strong> —
-      <strong id="orgPhone" style="color:var(--text);">…</strong>
+      <a id="orgWhatsapp" href="#" target="_blank" rel="noopener" class="pill pill-gold" style="text-decoration:none;">Message on WhatsApp</a>
     </p>
   </div>
 </div>

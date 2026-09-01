@@ -1,13 +1,17 @@
 const { getSupabase } = require('../lib/supabase');
 const config = require('../lib/config');
 
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+function isValidMobile(mobile) {
+  return /^[0-9+\-\s()]{7,20}$/.test(mobile);
 }
 
-function isValidPhone(phone) {
-  return /^[0-9+\-\s()]{7,20}$/.test(phone);
+function isValidCricheroesLink(url) {
+  return /^https:\/\/cricheroes\.(in|com)\/player-profile\/[^/\s]+\/[^/\s]+/i.test(String(url || '').trim());
 }
+
+const VALID_SKILLSET = ['Batsman', 'Bowler', 'All Rounder'];
+const VALID_BOWLING_ARM = ['Left Arm', 'Right Arm'];
+const VALID_BATTING_STYLE = ['Left Handed', 'Right Handed'];
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -16,18 +20,28 @@ module.exports = async (req, res) => {
 
   const b = req.body || {};
   const required = [
-    'fullName', 'dob', 'gender', 'phone', 'email', 'address', 'tshirtSize',
-    'playingRole', 'emergencyName', 'emergencyPhone', 'upiRef', 'screenshotPath',
+    'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
+    'photoPath', 'cricheroesLink', 'jerseyName', 'jerseyNumber', 'jerseySize',
+    'paymentId', 'screenshotPath',
   ];
   const missing = required.filter((f) => !String(b[f] || '').trim());
   if (missing.length) {
     return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}` });
   }
-  if (!isValidEmail(b.email)) {
-    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (!isValidMobile(b.mobileNumber)) {
+    return res.status(400).json({ error: 'Please enter a valid mobile number.' });
   }
-  if (!isValidPhone(b.phone)) {
-    return res.status(400).json({ error: 'Please enter a valid phone number.' });
+  if (!VALID_SKILLSET.includes(b.skillset)) {
+    return res.status(400).json({ error: 'Please select a valid skillset.' });
+  }
+  if (!VALID_BOWLING_ARM.includes(b.bowlingArm)) {
+    return res.status(400).json({ error: 'Please select a valid bowling arm.' });
+  }
+  if (!VALID_BATTING_STYLE.includes(b.battingStyle)) {
+    return res.status(400).json({ error: 'Please select a valid batting style.' });
+  }
+  if (!isValidCricheroesLink(b.cricheroesLink)) {
+    return res.status(400).json({ error: 'Please enter a valid Cric Heroes link, e.g. https://cricheroes.in/player-profile/12345/your-name' });
   }
   if (b.confirmCorrect !== true) {
     return res.status(400).json({ error: 'Please confirm your details are correct.' });
@@ -42,17 +56,17 @@ module.exports = async (req, res) => {
       .from('rpl_registrations')
       .insert({
         full_name: String(b.fullName).trim(),
+        mobile_number: String(b.mobileNumber).trim(),
         dob: String(b.dob).trim(),
-        gender: String(b.gender).trim(),
-        phone: String(b.phone).trim(),
-        email: String(b.email).trim(),
-        address: String(b.address).trim(),
-        tshirt_size: String(b.tshirtSize).trim(),
-        playing_role: String(b.playingRole).trim(),
-        previous_team: String(b.previousTeam || '').trim(),
-        emergency_name: String(b.emergencyName).trim(),
-        emergency_phone: String(b.emergencyPhone).trim(),
-        upi_ref: String(b.upiRef).trim(),
+        skillset: String(b.skillset).trim(),
+        bowling_arm: String(b.bowlingArm).trim(),
+        batting_style: String(b.battingStyle).trim(),
+        photo_path: String(b.photoPath).trim(),
+        cricheroes_link: String(b.cricheroesLink).trim(),
+        jersey_name: String(b.jerseyName).trim(),
+        jersey_number: String(b.jerseyNumber).trim(),
+        jersey_size: String(b.jerseySize).trim(),
+        payment_id: String(b.paymentId).trim(),
         fee_paid: config.fee,
         screenshot_path: String(b.screenshotPath).trim(),
         status: 'Pending',
