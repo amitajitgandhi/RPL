@@ -293,7 +293,7 @@ async function handleSubmit(e) {
     const followUp = selectedPaymentMethod === 'cash'
       ? 'Please make the payment at the earliest — ideally within 24 hours of this submission — or your spot may be given to the next player on the waiting list.'
       : 'We will verify your payment shortly.';
-    const statusNote = 'Once your payment is verified, you will appear in the confirmed players list on the Players page.';
+    const statusNote = 'Once your payment is verified, you will appear in the confirmed players list at ramseen-premier-league.vercel.app/players.';
     showMsg('Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' ' + statusNote, 'success');
     form.reset();
     setOcrStatus('', '');
