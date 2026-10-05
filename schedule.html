@@ -746,9 +746,10 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
   }
-  fetch('/api/team-names')
+  fetch('/api/config')
     .then((r) => (r.ok ? r.json() : {}))
-    .then((map) => {
+    .then((cfg) => {
+      const map = (cfg && cfg.teamNames) || {};
       if (!map || !Object.keys(map).length) return;
       document.querySelectorAll('.team-tag').forEach((el) => {
         if (el.children.length) return; // skip tags that already hold a nested <small> (Winner/Loser, etc.)
