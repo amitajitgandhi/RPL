@@ -29,6 +29,9 @@ module.exports = async (req, res) => {
 
   if (req.method === 'POST') {
     const { label, imageBase64, mimeType } = req.body || {};
+    if (!label || !String(label).trim()) {
+      return res.status(400).json({ error: 'Please enter a label for this QR code (e.g. the bank/account name) — registrations are tracked back to it.' });
+    }
     if (!imageBase64 || !mimeType || !/^image\//.test(mimeType)) {
       return res.status(400).json({ error: 'Please choose an image file to upload.' });
     }
@@ -49,7 +52,7 @@ module.exports = async (req, res) => {
 
       const { data, error } = await supabase
         .from('rpl_qr_codes')
-        .insert({ storage_path: path, label: label || '', active: false })
+        .insert({ storage_path: path, label: String(label).trim(), active: false })
         .select()
         .single();
       if (error) throw error;

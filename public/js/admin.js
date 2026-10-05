@@ -98,7 +98,8 @@ function renderTable(entries) {
         <td>${escapeHtml(e.batting_style)}</td>
         <td>${escapeHtml(e.jersey_name)} #${escapeHtml(e.jersey_number)} (${escapeHtml(e.jersey_size)})</td>
         <td>${e.cricheroes_link ? `<a href="${escapeHtml(e.cricheroes_link)}" target="_blank" rel="noopener">Link</a>` : '—'}</td>
-        <td>${escapeHtml(e.payment_id)}</td>
+        <td>${e.qr_label ? escapeHtml(e.qr_label) : '—'}</td>
+        <td>${e.payment_id ? escapeHtml(e.payment_id) : '—'}</td>
         <td>₹${e.fee_paid}</td>
         <td>${e.photo_path ? `<button class="btn small view-photo" data-id="${e.id}">View</button>` : '—'}</td>
         <td>${e.screenshot_path ? `<button class="btn small view-screenshot" data-id="${e.id}">View</button>` : '—'}</td>
@@ -118,7 +119,7 @@ function renderTable(entries) {
         <tr>
           <th>Registered</th><th>Name</th><th>Mobile</th><th>DOB</th><th>Skillset</th>
           <th>Bowling Arm</th><th>Batting Style</th><th>Jersey</th><th>Cric Heroes</th>
-          <th>Payment ID</th><th>Fee</th><th>Photo</th><th>Screenshot</th><th>Status</th>
+          <th>QR</th><th>Payment ID</th><th>Fee</th><th>Photo</th><th>Screenshot</th><th>Status</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -165,7 +166,7 @@ function applyFilter() {
   const q = document.getElementById('searchBox').value.trim().toLowerCase();
   if (!q) return renderTable(allEntries);
   const filtered = allEntries.filter((e) =>
-    [e.full_name, e.mobile_number, e.payment_id, e.jersey_name].some((f) => String(f || '').toLowerCase().includes(q))
+    [e.full_name, e.mobile_number, e.payment_id, e.jersey_name, e.qr_label].some((f) => String(f || '').toLowerCase().includes(q))
   );
   renderTable(filtered);
 }
@@ -259,11 +260,17 @@ async function handleQrUpload(e) {
   if (!fileInput.files.length) return;
   const file = fileInput.files[0];
 
+  const label = document.getElementById('qrLabel').value.trim();
+  if (!label) {
+    alert('Please enter a label for this QR code (e.g. the bank/account name) — it is how registrations get tracked back to it.');
+    return;
+  }
+
   const imageBase64 = await fileToBase64(file);
   const res = await fetch('/api/admin/qr-codes', {
     method: 'POST',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ label: document.getElementById('qrLabel').value, imageBase64, mimeType: file.type }),
+    body: JSON.stringify({ label, imageBase64, mimeType: file.type }),
   });
 
   if (res.ok) {

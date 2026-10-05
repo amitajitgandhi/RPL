@@ -22,11 +22,24 @@ module.exports = async (req, res) => {
   const required = [
     'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
     'photoPath', 'cricheroesLink', 'jerseyName', 'jerseyNumber', 'jerseySize',
-    'paymentId', 'screenshotPath',
   ];
   const missing = required.filter((f) => !String(b[f] || '').trim());
   if (missing.length) {
     return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}` });
+  }
+
+  const paymentMethod = String(b.paymentMethod || '').trim();
+  if (paymentMethod !== 'qr' && paymentMethod !== 'cash') {
+    return res.status(400).json({ error: 'Please select how you are paying (QR or Cash).' });
+  }
+  if (!String(b.qrLabel || '').trim()) {
+    return res.status(400).json({ error: 'Missing payment method label.' });
+  }
+  if (paymentMethod === 'qr') {
+    const qrRequired = ['paymentId', 'screenshotPath'].filter((f) => !String(b[f] || '').trim());
+    if (qrRequired.length) {
+      return res.status(400).json({ error: `Missing required field(s): ${qrRequired.join(', ')}` });
+    }
   }
   if (!isValidMobile(b.mobileNumber)) {
     return res.status(400).json({ error: 'Please enter a valid mobile number.' });
@@ -66,9 +79,10 @@ module.exports = async (req, res) => {
         jersey_name: String(b.jerseyName).trim(),
         jersey_number: String(b.jerseyNumber).trim(),
         jersey_size: String(b.jerseySize).trim(),
-        payment_id: String(b.paymentId).trim(),
+        payment_id: paymentMethod === 'qr' ? String(b.paymentId).trim() : null,
+        qr_label: String(b.qrLabel).trim(),
         fee_paid: config.fee,
-        screenshot_path: String(b.screenshotPath).trim(),
+        screenshot_path: paymentMethod === 'qr' ? String(b.screenshotPath).trim() : null,
         status: 'Pending',
       })
       .select('id')

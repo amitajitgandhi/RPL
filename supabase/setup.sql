@@ -23,9 +23,13 @@ create table if not exists rpl_registrations (
   jersey_name text not null,
   jersey_number text not null,
   jersey_size text not null,
-  payment_id text not null,
+  payment_id text,
   fee_paid numeric not null,
-  screenshot_path text not null,
+  screenshot_path text,
+  -- Label of the QR code (or 'Cash') the player says they paid with. Plain
+  -- text, not a foreign key, so it stays readable even after the source QR
+  -- code row is later renamed or removed.
+  qr_label text,
   -- Administrator manually sets this to 'Confirmed' once they've verified
   -- the player's payment. Everyone starts out 'Pending'.
   status text not null default 'Pending' check (status in ('Pending', 'Confirmed'))
@@ -54,6 +58,13 @@ alter table rpl_registrations drop column if exists previous_team;
 alter table rpl_registrations drop column if exists emergency_name;
 alter table rpl_registrations drop column if exists emergency_phone;
 alter table rpl_registrations drop column if exists upi_ref;
+
+-- Migration: payment method tracking (Cash option + which QR was active).
+-- Existing rows keep their current payment_id/screenshot_path; qr_label
+-- will just be blank for registrations made before this was added.
+alter table rpl_registrations alter column payment_id drop not null;
+alter table rpl_registrations alter column screenshot_path drop not null;
+alter table rpl_registrations add column if not exists qr_label text;
 
 create table if not exists rpl_qr_codes (
   id uuid primary key default gen_random_uuid(),

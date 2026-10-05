@@ -25,6 +25,64 @@ async function loadConfig() {
   return cfg;
 }
 
+// Which payment method the visitor picks — Cash, or a specific QR code (by
+// its label, rotated during the registration window). Only the label is
+// recorded on the registration, not a database id, so it reads clearly in
+// the admin dashboard even after a QR code is later removed.
+let selectedPaymentMethod = null; // 'qr' | 'cash'
+let selectedPaymentLabel = '';
+let qrCodesLoaded = false;
+
+function toggleDigitalFields(show) {
+  document.getElementById('digitalPaymentFields').style.display = show ? '' : 'none';
+  document.getElementById('paymentScreenshot').required = show;
+  document.getElementById('paymentId').required = show;
+}
+
+function toggleCashNote(show) {
+  document.getElementById('cashNote').style.display = show ? '' : 'none';
+}
+
+function loadMethodTiles() {
+  const holder = document.getElementById('methodGallery');
+
+  holder.innerHTML = `
+    <label class="qr-item qr-selectable">
+      <input type="radio" name="topMethodChoice" value="online" required />
+      <div class="qr-cash-icon">📱</div>
+      <div class="qr-label">Online</div>
+    </label>
+    <label class="qr-item qr-selectable">
+      <input type="radio" name="topMethodChoice" value="cash" required />
+      <div class="qr-cash-icon">💵</div>
+      <div class="qr-label">Cash</div>
+    </label>
+  `;
+
+  holder.querySelectorAll('input[name="topMethodChoice"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const onlineSection = document.getElementById('onlineQrSection');
+      if (radio.value === 'cash') {
+        selectedPaymentMethod = 'cash';
+        selectedPaymentLabel = 'Cash';
+        onlineSection.style.display = 'none';
+        toggleDigitalFields(false);
+        toggleCashNote(true);
+      } else {
+        selectedPaymentMethod = null;
+        selectedPaymentLabel = '';
+        onlineSection.style.display = '';
+        toggleDigitalFields(false);
+        toggleCashNote(false);
+        if (!qrCodesLoaded) {
+          qrCodesLoaded = true;
+          loadQrCodes();
+        }
+      }
+    });
+  });
+}
+
 async function loadQrCodes() {
   const holder = document.getElementById('qrGallery');
   try {
@@ -32,22 +90,31 @@ async function loadQrCodes() {
     const codes = await res.json();
 
     if (!codes.length) {
-      holder.innerHTML = '<div class="qr-loading">Payment QR code coming soon — please contact the organizer.</div>';
+      holder.innerHTML = '<div class="qr-loading">No QR codes are active right now — please choose Cash instead.</div>';
       return;
     }
 
     holder.innerHTML = codes
       .map(
         (q) => `
-        <div class="qr-item">
+        <label class="qr-item qr-selectable">
+          <input type="radio" name="qrChoice" value="qr" data-label="${escapeHtml(q.label || 'QR Code')}" required />
           <img src="${q.url}" alt="${q.label ? escapeHtml(q.label) : 'Payment QR code'}" />
-          ${q.label ? `<div class="qr-label">${escapeHtml(q.label)}</div>` : ''}
-        </div>
+          <div class="qr-label">${q.label ? escapeHtml(q.label) : 'QR Code'}</div>
+        </label>
       `
       )
       .join('');
+
+    holder.querySelectorAll('input[name="qrChoice"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        selectedPaymentMethod = 'qr';
+        selectedPaymentLabel = radio.dataset.label || '';
+        toggleDigitalFields(true);
+      });
+    });
   } catch (err) {
-    holder.innerHTML = '<div class="qr-loading">Could not load QR code — please refresh.</div>';
+    holder.innerHTML = '<div class="qr-loading">Could not load QR codes — please refresh.</div>';
   }
 }
 
@@ -146,10 +213,28 @@ async function handleSubmit(e) {
     return;
   }
 
-  const fileInput = document.getElementById('paymentScreenshot');
-  if (!fileInput.files.length) {
-    showMsg('Please upload your payment screenshot.', 'error');
+  if (!document.querySelector('input[name="topMethodChoice"]:checked')) {
+    showMsg('Please select how you are paying (Cash or Online).', 'error');
     return;
+  }
+
+  if (!selectedPaymentMethod) {
+    showMsg('Please select which QR code you paid to.', 'error');
+    return;
+  }
+
+  const fileInput = document.getElementById('paymentScreenshot');
+  let paymentIdValue = '';
+  if (selectedPaymentMethod === 'qr') {
+    if (!fileInput.files.length) {
+      showMsg('Please upload your payment screenshot.', 'error');
+      return;
+    }
+    paymentIdValue = document.getElementById('paymentId').value.trim();
+    if (!paymentIdValue) {
+      showMsg('Please enter your payment ID.', 'error');
+      return;
+    }
   }
 
   if (!isValidCricheroesLink(form.cricheroesLink.value)) {
@@ -163,8 +248,11 @@ async function handleSubmit(e) {
   try {
     const photoPath = await uploadToBucket('rpl-photos', photoInput.files[0]);
 
-    btn.textContent = 'Uploading screenshot…';
-    const screenshotPath = await uploadToBucket('rpl-screenshots', fileInput.files[0]);
+    let screenshotPath = '';
+    if (selectedPaymentMethod === 'qr') {
+      btn.textContent = 'Uploading screenshot…';
+      screenshotPath = await uploadToBucket('rpl-screenshots', fileInput.files[0]);
+    }
 
     btn.textContent = 'Submitting…';
 
@@ -179,7 +267,9 @@ async function handleSubmit(e) {
       jerseyName: form.jerseyName.value,
       jerseyNumber: form.jerseyNumber.value,
       jerseySize: form.jerseySize.value,
-      paymentId: document.getElementById('paymentId').value,
+      paymentId: paymentIdValue,
+      paymentMethod: selectedPaymentMethod,
+      qrLabel: selectedPaymentLabel,
       confirmCorrect: document.getElementById('confirmCorrect').checked,
       agreeTC: document.getElementById('agreeTC').checked,
       photoPath,
@@ -200,7 +290,11 @@ async function handleSubmit(e) {
       return;
     }
 
-    showMsg('Registration submitted! Your reference ID is ' + result.id + '. We will verify your payment shortly.', 'success');
+    const followUp = selectedPaymentMethod === 'cash'
+      ? 'Please make the payment at the earliest — ideally within 24 hours of this submission — or your spot may be given to the next player on the waiting list.'
+      : 'We will verify your payment shortly.';
+    const statusNote = 'Once your payment is verified, you will appear in the confirmed players list on the Players page.';
+    showMsg('Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' ' + statusNote, 'success');
     form.reset();
     setOcrStatus('', '');
     setPhotoStatus('', '');
@@ -215,7 +309,7 @@ async function handleSubmit(e) {
 
 document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
-  loadQrCodes();
+  loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
   document.getElementById('paymentScreenshot').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];

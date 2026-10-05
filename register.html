@@ -136,31 +136,44 @@
       <h2 style="margin-top:26px;">Payment</h2>
 
       <div class="pay-box">
-        <div id="qrGallery" class="qr-gallery">
-          <div class="qr-loading">Loading payment QR code…</div>
-        </div>
         <div class="pay-details">
           <div class="fee-label">Registration Fee</div>
           <div class="fee" id="feeAmount">…</div>
           <div class="fine-print">Refund not allowed.</div>
-          <div style="margin-top:10px; color: var(--muted); font-size:.8rem;">
-            Scan a QR code above to pay, then upload your payment screenshot below —
-            we'll try to auto-read the payment ID for you.
-          </div>
         </div>
       </div>
 
-      <div class="field" style="margin-top:16px;">
-        <label for="paymentScreenshot">Screenshot Upload *</label>
-        <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" required />
-        <div id="ocrStatus" class="ocr-status"></div>
+      <div id="methodGallery" class="qr-gallery" style="margin-top:16px;"></div>
+
+      <div id="onlineQrSection" style="display:none; margin-top:16px;">
+        <div id="qrGallery" class="qr-gallery">
+          <div class="qr-loading">Loading QR codes…</div>
+        </div>
+        <div style="margin-top:10px; color: var(--muted); font-size:.8rem;">
+          Select the QR code you paid to, then upload your payment screenshot below —
+          we'll try to auto-read the payment ID for you.
+        </div>
       </div>
 
-      <div class="field">
-        <label for="paymentId">Payment ID *
-          <span class="hint">(auto-filled from your screenshot when possible — please double-check it)</span>
-        </label>
-        <input type="text" id="paymentId" placeholder="e.g. 123456789012" required />
+      <div id="digitalPaymentFields" style="display:none;">
+        <div class="field" style="margin-top:16px;">
+          <label for="paymentScreenshot">Screenshot Upload *</label>
+          <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" />
+          <div id="ocrStatus" class="ocr-status"></div>
+        </div>
+
+        <div class="field">
+          <label for="paymentId">Payment ID *
+            <span class="hint">(auto-filled from your screenshot when possible — please double-check it)</span>
+          </label>
+          <input type="text" id="paymentId" placeholder="e.g. 123456789012" />
+        </div>
+      </div>
+
+      <div id="cashNote" class="notice" style="display:none; margin-top:16px;">
+        💵 You've chosen to pay by Cash. Please make the payment at the earliest —
+        ideally within <strong>24 hours</strong> of submitting this form — otherwise your
+        spot may be given to the next player on the waiting list.
       </div>
 
       <div class="checkbox-row">
