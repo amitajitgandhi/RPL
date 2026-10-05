@@ -281,6 +281,32 @@ img { max-width: 100%; display: block; }
   line-height: 1;
 }
 
+/* Top-level Cash/Online payment-method tiles: compact horizontal layout
+   (radio, icon, label in a row), always side-by-side. */
+#methodGallery {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+#methodGallery .qr-item.qr-selectable {
+  flex: 1 1 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 10px;
+}
+#methodGallery .qr-item.qr-selectable input[type="radio"] {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+#methodGallery .qr-cash-icon {
+  width: 28px; height: 28px;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+#methodGallery .qr-label {
+  margin-top: 0;
+}
+
 .pay-details { flex: 1; min-width: 200px; }
 .pay-details .fee-label { font-family: var(--font-ui); font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .pay-details .fee { font-family: var(--font-head); font-size: 2rem; color: var(--gold); letter-spacing: 1px; }
