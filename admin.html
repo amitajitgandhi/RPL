@@ -48,60 +48,109 @@
 
 <!-- ══ DASHBOARD (hidden until authenticated) ══ -->
 <div id="dashboardView" class="container wide" hidden>
-  <div class="toolbar" style="align-items:center;">
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a class="btn gold" href="#" id="exportBtn">⬇ Export CSV</a>
-      <a class="btn" href="/register">View Registration Page</a>
-    </div>
+  <div class="toolbar" style="align-items:center; justify-content:flex-end;">
     <button class="btn" id="logoutBtn">Log Out</button>
   </div>
 
-  <div class="stat-grid">
-    <div class="stat-card">
-      <div class="label">Total Registrations</div>
-      <div class="value" id="statTotal">0</div>
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" data-tab="insight">📊 Insight</button>
+    <button type="button" class="tab-btn" data-tab="qr">💳 QR Codes</button>
+    <button type="button" class="tab-btn" data-tab="teams">🏷 Team Names</button>
+    <button type="button" class="tab-btn" data-tab="confirm">✅ Confirmations</button>
+  </div>
+
+  <!-- ── TAB 1: INSIGHT / SUMMARY ─────────────────── -->
+  <div id="tab-insight" class="tab-panel">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="label">Total Registrations</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Confirmed</div>
+        <div class="value" id="statVerified">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Pending</div>
+        <div class="value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Fees Collected (Confirmed)</div>
+        <div class="value" id="statFees">₹0</div>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="label">Confirmed</div>
-      <div class="value" id="statVerified">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Pending</div>
-      <div class="value" id="statPending">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Fees Collected (Confirmed)</div>
-      <div class="value" id="statFees">₹0</div>
+
+    <div class="panel">
+      <h2>Export Registrations</h2>
+      <p class="note">Choose which columns to include and optionally filter the rows, then download a CSV.</p>
+      <button type="button" class="btn gold small" id="openExportBtn">⬇ Export CSV</button>
+
+      <div id="exportPanel" style="margin-top:16px;" hidden>
+        <div class="grid-2">
+          <div class="field">
+            <label for="exportStatusFilter">Status</label>
+            <select id="exportStatusFilter">
+              <option value="all">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exportSearchFilter">Search filter</label>
+            <input type="text" id="exportSearchFilter" placeholder="Name, mobile, jersey, QR label…" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Columns to include</label>
+          <div id="exportColumnsGrid" class="export-columns-grid"></div>
+        </div>
+
+        <div class="upload-row" style="margin-top:4px;">
+          <button type="button" class="btn gold small" id="downloadExportBtn">Download CSV</button>
+          <button type="button" class="btn small" id="cancelExportBtn">Cancel</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="panel">
-    <h2>Payment QR Codes</h2>
-    <p class="note">Upload the QR codes players can pay to. Toggle "Show on page" for the ones (and however many) you want visible on the registration form right now.</p>
-    <div id="qrAdminGrid" class="qr-admin-grid"></div>
-    <form id="qrUploadForm" class="upload-row">
-      <input type="file" id="qrFile" accept="image/*" required />
-      <input type="text" id="qrLabel" placeholder="Label (required, e.g. HDFC Bank)" required />
-      <button type="submit" class="btn gold small">Upload QR Code</button>
-    </form>
-  </div>
-
-  <div class="panel">
-    <h2>Team Names</h2>
-    <p class="note">The schedule page shows placeholder codes (A1–A16) until you name each team here. Leave a field blank to go back to showing the placeholder on the schedule.</p>
-    <div id="teamNamesGrid" class="team-names-grid"></div>
-    <div class="upload-row" style="margin-top:14px;">
-      <button type="button" class="btn gold small" id="saveTeamNamesBtn">Save Team Names</button>
-      <span id="teamNamesMsg" style="align-self:center; font-size:.78rem; color:var(--muted);"></span>
+  <!-- ── TAB 2: QR CODES ──────────────────────────── -->
+  <div id="tab-qr" class="tab-panel" hidden>
+    <div class="panel">
+      <h2>Payment QR Codes</h2>
+      <p class="note">Upload the QR codes players can pay to. Toggle "Show on page" for the ones (and however many) you want visible on the registration form right now.</p>
+      <div id="qrAdminGrid" class="qr-admin-grid"></div>
+      <form id="qrUploadForm" class="upload-row">
+        <input type="file" id="qrFile" accept="image/*" required />
+        <input type="text" id="qrLabel" placeholder="Label (required, e.g. HDFC Bank)" required />
+        <button type="submit" class="btn gold small">Upload QR Code</button>
+      </form>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="toolbar">
-      <input type="search" id="searchBox" placeholder="Search by name, phone, email…" />
-      <span style="align-self:center; color:var(--muted); font-size:.8rem;" id="countLabel"></span>
+  <!-- ── TAB 3: TEAM NAMES ─────────────────────────── -->
+  <div id="tab-teams" class="tab-panel" hidden>
+    <div class="panel">
+      <h2>Team Names</h2>
+      <p class="note">The schedule page shows placeholder codes (A1–A16) until you name each team here. Leave a field blank to go back to showing the placeholder on the schedule.</p>
+      <div id="teamNamesGrid" class="team-names-grid"></div>
+      <div class="upload-row" style="margin-top:14px;">
+        <button type="button" class="btn gold small" id="saveTeamNamesBtn">Save Team Names</button>
+        <span id="teamNamesMsg" style="align-self:center; font-size:.78rem; color:var(--muted);"></span>
+      </div>
     </div>
-    <div class="table-wrap" id="tableHolder"></div>
+  </div>
+
+  <!-- ── TAB 4: PLAYER CONFIRMATIONS ───────────────── -->
+  <div id="tab-confirm" class="tab-panel" hidden>
+    <div class="panel">
+      <h2>Player Confirmations</h2>
+      <div class="toolbar">
+        <input type="search" id="searchBox" placeholder="Search by name, phone, email…" />
+        <span style="align-self:center; color:var(--muted); font-size:.8rem;" id="countLabel"></span>
+      </div>
+      <div class="table-wrap" id="tableHolder"></div>
+    </div>
   </div>
 </div>
 

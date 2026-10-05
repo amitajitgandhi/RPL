@@ -179,10 +179,84 @@ async function loadRegistrations() {
   applyFilter();
 }
 
-async function handleExport() {
-  const res = await fetch('/api/admin/export', { headers: authHeaders() });
-  if (!res.ok) return alert('Export failed.');
-  const blob = await res.blob();
+// Export happens entirely client-side from the registrations already
+// loaded into allEntries — no server round trip, so adding/removing
+// columns or filters here never needs an API change.
+const EXPORT_COLUMNS = [
+  { key: 'registered_at', label: 'Registered' },
+  { key: 'full_name', label: 'Name' },
+  { key: 'mobile_number', label: 'Mobile' },
+  { key: 'dob', label: 'DOB' },
+  { key: 'skillset', label: 'Skillset' },
+  { key: 'bowling_arm', label: 'Bowling Arm' },
+  { key: 'batting_style', label: 'Batting Style' },
+  { key: 'jersey_name', label: 'Jersey Name' },
+  { key: 'jersey_number', label: 'Jersey Number' },
+  { key: 'jersey_size', label: 'Jersey Size' },
+  { key: 'cricheroes_link', label: 'Cric Heroes Link' },
+  { key: 'payment_id', label: 'Payment ID' },
+  { key: 'qr_label', label: 'QR / Payment Method' },
+  { key: 'fee_paid', label: 'Fee' },
+  { key: 'status', label: 'Status' },
+  { key: 'photo_path', label: 'Photo Path' },
+  { key: 'screenshot_path', label: 'Screenshot Path' },
+];
+
+function csvEscape(value) {
+  const str = String(value ?? '');
+  if (/[",\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+  return str;
+}
+
+function exportValue(row, key) {
+  return key === 'registered_at' ? fmtDate(row.registered_at) : row[key];
+}
+
+function renderExportColumns() {
+  const grid = document.getElementById('exportColumnsGrid');
+  grid.innerHTML = EXPORT_COLUMNS.map((c) => `
+    <label>
+      <input type="checkbox" value="${c.key}" ${c.key === 'photo_path' || c.key === 'screenshot_path' ? '' : 'checked'} />
+      ${escapeHtml(c.label)}
+    </label>
+  `).join('');
+}
+
+function toggleExportPanel(show) {
+  document.getElementById('exportPanel').hidden = !show;
+}
+
+function handleDownloadExport() {
+  const statusFilter = document.getElementById('exportStatusFilter').value;
+  const search = document.getElementById('exportSearchFilter').value.trim().toLowerCase();
+  const checkedKeys = Array.from(document.querySelectorAll('#exportColumnsGrid input[type="checkbox"]:checked')).map((cb) => cb.value);
+
+  if (!checkedKeys.length) {
+    alert('Select at least one column to export.');
+    return;
+  }
+
+  let rows = allEntries.slice();
+  if (statusFilter !== 'all') rows = rows.filter((e) => e.status === statusFilter);
+  if (search) {
+    rows = rows.filter((e) =>
+      [e.full_name, e.mobile_number, e.jersey_name, e.qr_label].some((f) => String(f || '').toLowerCase().includes(search))
+    );
+  }
+  rows.sort((a, b) => new Date(b.registered_at) - new Date(a.registered_at));
+
+  if (!rows.length) {
+    alert('No registrations match these filters.');
+    return;
+  }
+
+  const columns = EXPORT_COLUMNS.filter((c) => checkedKeys.includes(c.key));
+  const lines = [columns.map((c) => csvEscape(c.label)).join(',')];
+  rows.forEach((row) => {
+    lines.push(columns.map((c) => csvEscape(exportValue(row, c.key))).join(','));
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -191,6 +265,17 @@ async function handleExport() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+// ---------- tabs ----------
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach((el) => {
+    el.hidden = el.id !== `tab-${name}`;
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === name);
+  });
 }
 
 // ---------- QR code management ----------
@@ -353,6 +438,7 @@ function initDashboard() {
   loadRegistrations();
   loadQrAdmin();
   loadTeamNames();
+  renderExportColumns();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -361,7 +447,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('searchBox').addEventListener('input', applyFilter);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);
   document.getElementById('saveTeamNamesBtn').addEventListener('click', handleSaveTeamNames);
-  document.getElementById('exportBtn').addEventListener('click', (e) => { e.preventDefault(); handleExport(); });
+  document.getElementById('openExportBtn').addEventListener('click', () => toggleExportPanel(true));
+  document.getElementById('cancelExportBtn').addEventListener('click', () => toggleExportPanel(false));
+  document.getElementById('downloadExportBtn').addEventListener('click', handleDownloadExport);
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
 
   const saved = sessionStorage.getItem('rpl_admin_token');
   if (saved) {

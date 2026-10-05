@@ -364,6 +364,39 @@ img { max-width: 100%; display: block; }
 .msg.error { display: block; background: rgba(239, 68, 68, .12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, .3); }
 
 /* ══ ADMIN: STATS / TABLE ═══════════════════════ */
+.tab-bar { display: flex; gap: 8px; margin: 18px 0 4px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card2);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .3px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.tab-btn:hover { border-color: rgba(245,197,24,.4); }
+.tab-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(245,197,24,.1); }
+.tab-panel { margin-top: 4px; }
+
+.export-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.export-columns-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
 @media (max-width: 900px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 .stat-card {
