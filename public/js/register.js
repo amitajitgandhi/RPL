@@ -32,6 +32,10 @@ async function loadConfig() {
 let selectedPaymentMethod = null; // 'qr' | 'cash'
 let selectedPaymentLabel = '';
 let qrCodesLoaded = false;
+// Whether the payment/transaction ID was successfully auto-detected via OCR
+// from the uploaded screenshot (true), entered/left for manual entry (false),
+// or not applicable because Cash was chosen (null).
+let paymentIdAutoDetected = null;
 
 function toggleDigitalFields(show) {
   document.getElementById('digitalPaymentFields').style.display = show ? '' : 'none';
@@ -65,6 +69,7 @@ function loadMethodTiles() {
       if (radio.value === 'cash') {
         selectedPaymentMethod = 'cash';
         selectedPaymentLabel = 'Cash';
+        paymentIdAutoDetected = null;
         onlineSection.style.display = 'none';
         toggleDigitalFields(false);
         toggleCashNote(true);
@@ -150,6 +155,7 @@ function setPhotoStatus(text, cls) {
 
 async function runOcr(file) {
   if (!file) return;
+  paymentIdAutoDetected = false;
   if (typeof Tesseract === 'undefined') {
     setOcrStatus('Auto-detect unavailable — please enter the payment ID manually.', 'warn');
     return;
@@ -160,6 +166,7 @@ async function runOcr(file) {
     const txnId = extractTxnId(data.text || '');
     if (txnId) {
       document.getElementById('paymentId').value = txnId;
+      paymentIdAutoDetected = true;
       setOcrStatus('Detected payment ID "' + txnId + '" — please double-check it against your screenshot.', 'ok');
     } else {
       setOcrStatus('Could not auto-detect a payment ID — please enter it manually below.', 'warn');
@@ -173,6 +180,22 @@ function showMsg(text, type) {
   const el = document.getElementById('formMsg');
   el.textContent = text;
   el.className = 'msg ' + type;
+}
+
+// Same as showMsg(), but renders a clickable link for the players-list URL
+// instead of plain text -- built with DOM nodes (not innerHTML) so nothing
+// in `prefix` can ever be interpreted as markup.
+function showSuccessMsg(prefix, linkUrl, linkText) {
+  const el = document.getElementById('formMsg');
+  el.textContent = '';
+  el.appendChild(document.createTextNode(prefix + ' '));
+  const a = document.createElement('a');
+  a.href = linkUrl;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = linkText;
+  el.appendChild(a);
+  el.className = 'msg success';
 }
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -197,7 +220,7 @@ async function uploadToBucket(bucket, file) {
 }
 
 function isValidCricheroesLink(url) {
-  return /^https:\/\/cricheroes\.(in|com)\/player-profile\/[^/\s]+\/[^/\s]+/i.test(String(url || '').trim());
+  return /^https:\/\/chshare\.link\/player\/[A-Za-z0-9_-]+\/?(\?.*)?$/i.test(String(url || '').trim());
 }
 
 async function handleSubmit(e) {
@@ -238,7 +261,7 @@ async function handleSubmit(e) {
   }
 
   if (!isValidCricheroesLink(form.cricheroesLink.value)) {
-    showMsg('Please enter a valid Cric Heroes link, e.g. https://cricheroes.in/player-profile/12345/your-name', 'error');
+    showMsg('Please enter a valid Cric Heroes link, e.g. https://chshare.link/player/nhh1FI', 'error');
     return;
   }
 
@@ -270,6 +293,7 @@ async function handleSubmit(e) {
       paymentId: paymentIdValue,
       paymentMethod: selectedPaymentMethod,
       qrLabel: selectedPaymentLabel,
+      paymentIdAutoDetected: selectedPaymentMethod === 'cash' ? null : paymentIdAutoDetected,
       confirmCorrect: document.getElementById('confirmCorrect').checked,
       agreeTC: document.getElementById('agreeTC').checked,
       photoPath,
@@ -293,8 +317,8 @@ async function handleSubmit(e) {
     const followUp = selectedPaymentMethod === 'cash'
       ? 'Please make the payment at the earliest — ideally within 24 hours of this submission — or your spot may be given to the next player on the waiting list.'
       : 'We will verify your payment shortly.';
-    const statusNote = 'Once your payment is verified, you will appear in the confirmed players list at ramseen-premier-league.vercel.app/players.';
-    showMsg('Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' ' + statusNote, 'success');
+    const successPrefix = 'Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' Once your payment is verified, you will appear in the confirmed players list at';
+    showSuccessMsg(successPrefix, 'https://ramseen-premier-league.vercel.app/players', 'ramseen-premier-league.vercel.app/players');
     form.reset();
     setOcrStatus('', '');
     setPhotoStatus('', '');
@@ -314,6 +338,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('paymentScreenshot').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) runOcr(file);
+  });
+  document.getElementById('paymentId').addEventListener('input', () => {
+    paymentIdAutoDetected = false;
   });
   document.getElementById('photoUpload').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];

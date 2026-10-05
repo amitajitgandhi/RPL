@@ -6,7 +6,7 @@ function isValidMobile(mobile) {
 }
 
 function isValidCricheroesLink(url) {
-  return /^https:\/\/cricheroes\.(in|com)\/player-profile\/[^/\s]+\/[^/\s]+/i.test(String(url || '').trim());
+  return /^https:\/\/chshare\.link\/player\/[A-Za-z0-9_-]+\/?(\?.*)?$/i.test(String(url || '').trim());
 }
 
 const VALID_SKILLSET = ['Batsman', 'Bowler', 'All Rounder'];
@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Please select a valid batting style.' });
   }
   if (!isValidCricheroesLink(b.cricheroesLink)) {
-    return res.status(400).json({ error: 'Please enter a valid Cric Heroes link, e.g. https://cricheroes.in/player-profile/12345/your-name' });
+    return res.status(400).json({ error: 'Please enter a valid Cric Heroes link, e.g. https://chshare.link/player/nhh1FI' });
   }
   if (b.confirmCorrect !== true) {
     return res.status(400).json({ error: 'Please confirm your details are correct.' });
@@ -83,6 +83,10 @@ module.exports = async (req, res) => {
         qr_label: String(b.qrLabel).trim(),
         fee_paid: config.fee,
         screenshot_path: paymentMethod === 'qr' ? String(b.screenshotPath).trim() : null,
+        // Whether the payment ID above was auto-detected by OCR (true), left
+        // for manual entry (false), or not applicable for a Cash payment
+        // (null) -- surfaced in the admin dashboard's Confirmations tab.
+        payment_id_auto_detected: paymentMethod === 'qr' ? (b.paymentIdAutoDetected === true) : null,
         status: 'Pending',
       })
       .select('id')

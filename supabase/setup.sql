@@ -150,3 +150,8 @@ using (bucket_id = 'rpl-photos');
 -- into this app's Vercel project's Environment Variables — CLBPL's Vercel
 -- project uses the SAME three values, since it's the same Supabase project.
 -- ============================================================
+
+-- Track whether the payment/transaction ID was auto-detected via OCR
+-- from the uploaded screenshot (true), entered manually (false), or not
+-- applicable for a Cash payment (null).
+alter table rpl_registrations add column if not exists payment_id_auto_detected boolean;

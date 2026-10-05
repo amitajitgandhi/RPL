@@ -100,6 +100,7 @@ function renderTable(entries) {
         <td>${e.cricheroes_link ? `<a href="${escapeHtml(e.cricheroes_link)}" target="_blank" rel="noopener">Link</a>` : '—'}</td>
         <td>${e.qr_label ? escapeHtml(e.qr_label) : '—'}</td>
         <td>${e.payment_id ? escapeHtml(e.payment_id) : '—'}</td>
+        <td>${e.payment_id_auto_detected === true ? '✓ Auto' : e.payment_id_auto_detected === false ? '✍️ Manual' : '—'}</td>
         <td>₹${e.fee_paid}</td>
         <td>${e.photo_path ? `<button class="btn small view-photo" data-id="${e.id}">View</button>` : '—'}</td>
         <td>${e.screenshot_path ? `<button class="btn small view-screenshot" data-id="${e.id}">View</button>` : '—'}</td>
@@ -119,7 +120,7 @@ function renderTable(entries) {
         <tr>
           <th>Registered</th><th>Name</th><th>Mobile</th><th>DOB</th><th>Skillset</th>
           <th>Bowling Arm</th><th>Batting Style</th><th>Jersey</th><th>Cric Heroes</th>
-          <th>QR</th><th>Payment ID</th><th>Fee</th><th>Photo</th><th>Screenshot</th><th>Status</th>
+          <th>QR</th><th>Payment ID</th><th>OCR</th><th>Fee</th><th>Photo</th><th>Screenshot</th><th>Status</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -195,6 +196,7 @@ const EXPORT_COLUMNS = [
   { key: 'jersey_size', label: 'Jersey Size' },
   { key: 'cricheroes_link', label: 'Cric Heroes Link' },
   { key: 'payment_id', label: 'Payment ID' },
+  { key: 'payment_id_auto_detected', label: 'OCR Auto-Detected' },
   { key: 'qr_label', label: 'QR / Payment Method' },
   { key: 'fee_paid', label: 'Fee' },
   { key: 'status', label: 'Status' },
