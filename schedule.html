@@ -735,6 +735,28 @@
     el.style.transition = 'opacity .5s ease, transform .5s ease';
     io.observe(el);
   });
+
+  // Swap placeholder team codes (A1..A16) for the real team names an admin
+  // has entered, where one has been set. Anything without a saved name
+  // just keeps showing its placeholder code.
+  function escapeHtmlLocal(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+  fetch('/api/team-names')
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((map) => {
+      if (!map || !Object.keys(map).length) return;
+      document.querySelectorAll('.team-tag').forEach((el) => {
+        if (el.children.length) return; // skip tags that already hold a nested <small> (Winner/Loser, etc.)
+        const key = el.textContent.trim();
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          el.innerHTML = escapeHtmlLocal(map[key]) + ' <small>' + escapeHtmlLocal(key) + '</small>';
+        }
+      });
+    })
+    .catch(() => {});
 </script>
 
 </body>

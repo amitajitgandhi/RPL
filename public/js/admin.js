@@ -282,6 +282,60 @@ async function handleQrUpload(e) {
   }
 }
 
+// ---------- team names ----------
+
+async function loadTeamNames() {
+  const grid = document.getElementById('teamNamesGrid');
+  const res = await fetch('/api/admin/team-names', { headers: authHeaders() });
+  if (res.status === 401) return handleLogout();
+  const rows = await res.json();
+
+  grid.innerHTML = rows
+    .map(
+      (r) => `
+      <div class="team-name-field">
+        <label for="team-${r.placeholder}">${escapeHtml(r.placeholder)}</label>
+        <input type="text" id="team-${r.placeholder}" data-placeholder="${r.placeholder}"
+               value="${escapeHtml(r.teamName)}" placeholder="Actual team name" />
+      </div>
+    `
+    )
+    .join('');
+}
+
+async function handleSaveTeamNames() {
+  const btn = document.getElementById('saveTeamNamesBtn');
+  const msg = document.getElementById('teamNamesMsg');
+  const inputs = document.querySelectorAll('#teamNamesGrid input[data-placeholder]');
+
+  const teams = Array.from(inputs).map((input) => ({
+    placeholder: input.dataset.placeholder,
+    teamName: input.value,
+  }));
+
+  btn.disabled = true;
+  msg.textContent = 'Saving…';
+  try {
+    const res = await fetch('/api/admin/team-names', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ teams }),
+    });
+    if (res.status === 401) return handleLogout();
+    if (!res.ok) {
+      const result = await res.json().catch(() => ({}));
+      msg.textContent = result.error || 'Could not save team names.';
+      return;
+    }
+    msg.textContent = 'Saved ✓';
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  } catch (err) {
+    msg.textContent = 'Could not save team names — please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ---------- init ----------
 
 async function loadPhotoBase() {
@@ -298,6 +352,7 @@ function initDashboard() {
   loadPhotoBase();
   loadRegistrations();
   loadQrAdmin();
+  loadTeamNames();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -305,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('logoutBtn').addEventListener('click', handleLogout);
   document.getElementById('searchBox').addEventListener('input', applyFilter);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);
+  document.getElementById('saveTeamNamesBtn').addEventListener('click', handleSaveTeamNames);
   document.getElementById('exportBtn').addEventListener('click', (e) => { e.preventDefault(); handleExport(); });
 
   const saved = sessionStorage.getItem('rpl_admin_token');

@@ -75,9 +75,20 @@ create table if not exists rpl_qr_codes (
   uploaded_at timestamptz not null default now()
 );
 
+-- Maps a placeholder team code used on the public schedule (A1..A16) to
+-- the real team name the admin has entered. A row only exists once an
+-- admin has actually named that placeholder; the schedule page falls
+-- back to showing the placeholder itself when there's no row yet.
+create table if not exists rpl_team_names (
+  placeholder text primary key,
+  team_name text not null default '',
+  updated_at timestamptz not null default now()
+);
+
 alter table rpl_registrations enable row level security;
 alter table rpl_qr_codes enable row level security;
--- Intentionally no policies for anon/authenticated on these two tables —
+alter table rpl_team_names enable row level security;
+-- Intentionally no policies for anon/authenticated on these tables —
 -- every read/write goes through the serverless API using the service-role
 -- key (which bypasses RLS). The browser never talks to these tables directly.
 

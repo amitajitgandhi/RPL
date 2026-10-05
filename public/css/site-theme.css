@@ -418,6 +418,24 @@ table.data-table tbody tr:hover { background: rgba(245, 197, 24, .04); }
 }
 .upload-row input[type="file"] { color: var(--text); font-size: 13px; }
 
+.team-names-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.team-name-field { display: flex; flex-direction: column; gap: 4px; }
+.team-name-field label {
+  font-family: var(--font-ui);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--gold);
+}
+.team-name-field input[type="text"] {
+  padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 13px; background: var(--card2); color: var(--text);
+}
+
 /* ══ LOGIN ══════════════════════════════════════ */
 .login-wrap { max-width: 380px; margin: 60px auto 0; padding: 0 16px; }
 .login-wrap .panel { margin-top: 0; }
