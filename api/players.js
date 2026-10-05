@@ -1,14 +1,33 @@
 const { getSupabase } = require('../lib/supabase');
-const config = require('../lib/config');
 
-// Public: confirmed players only, and only non-sensitive fields — never
-// mobile number/DOB/Cric Heroes link/payment info on a public endpoint.
+// Masks a mobile number down to its first digit and last 3 digits, e.g.
+// "9876543210" -> "9XXXX XX210" — enough to help a player recognise their
+// own entry without publishing a usable phone number to anyone with the
+// (unauthenticated) /players link.
+function maskMobile(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length <= 4) return 'X'.repeat(digits.length);
+  const visibleStart = 1;
+  const visibleEnd = 3;
+  const maskLen = Math.max(digits.length - visibleStart - visibleEnd, 0);
+  const masked = digits.slice(0, visibleStart) + 'X'.repeat(maskLen) + digits.slice(digits.length - visibleEnd);
+  if (masked.length > 6) {
+    const mid = Math.ceil(masked.length / 2);
+    return masked.slice(0, mid) + ' ' + masked.slice(mid);
+  }
+  return masked;
+}
+
+// Public: confirmed players only, and only non-sensitive fields — never the
+// raw mobile number, DOB, Cric Heroes link, payment info, or photo on a
+// public endpoint. Mobile number is sent only in masked form (see above).
 module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
       .from('rpl_registrations')
-      .select('full_name, skillset, jersey_name, jersey_number, jersey_size, photo_path')
+      .select('full_name, mobile_number, jersey_name, jersey_number, jersey_size')
       .eq('status', 'Confirmed')
       .order('full_name', { ascending: true });
 
@@ -16,13 +35,10 @@ module.exports = async (req, res) => {
 
     const players = data.map((p) => ({
       full_name: p.full_name,
-      skillset: p.skillset,
+      mobile_masked: maskMobile(p.mobile_number),
       jersey_name: p.jersey_name,
       jersey_number: p.jersey_number,
       jersey_size: p.jersey_size,
-      photo_url: p.photo_path
-        ? `${config.supabaseUrl}/storage/v1/object/public/rpl-photos/${p.photo_path}`
-        : '',
     }));
 
     res.status(200).json(players);

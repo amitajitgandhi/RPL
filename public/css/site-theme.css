@@ -234,6 +234,10 @@ img { max-width: 100%; display: block; }
 }
 .checkbox-row input { width: 22px; height: 22px; min-width: 22px; margin-top: 0; accent-color: var(--gold); cursor: pointer; }
 
+/* Extra breathing room between the Online/Cash payment tiles (and any
+   dynamic payment section above) and the confirmation checkboxes below. */
+.checkbox-row:has(#confirmCorrect) { margin-top: 16px; }
+
 /* ══ PAYMENT / QR ═══════════════════════════════ */
 .pay-box {
   display: flex;
