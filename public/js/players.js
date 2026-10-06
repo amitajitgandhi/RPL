@@ -24,6 +24,7 @@ async function loadPlayers() {
           <td>${i + 1}</td>
           <td>${escapeHtml(p.full_name)}</td>
           <td>${p.mobile_masked ? escapeHtml(p.mobile_masked) : '—'}</td>
+          <td>${p.cricheroes_link ? `<a href="${escapeHtml(p.cricheroes_link)}" target="_blank" rel="noopener">Profile</a>` : '—'}</td>
           <td>${escapeHtml(p.jersey_name)} #${escapeHtml(p.jersey_number)}</td>
           <td>${escapeHtml(p.jersey_size)}</td>
         </tr>
@@ -34,7 +35,7 @@ async function loadPlayers() {
     holder.innerHTML = `
       <table class="data-table">
         <thead>
-          <tr><th>#</th><th>Name</th><th>Mobile</th><th>Jersey</th><th>Size</th></tr>
+          <tr><th>#</th><th>Name</th><th>Mobile</th><th>Cric Heroes</th><th>Jersey</th><th>Size</th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>

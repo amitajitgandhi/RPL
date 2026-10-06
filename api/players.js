@@ -20,14 +20,15 @@ function maskMobile(raw) {
 }
 
 // Public: confirmed players only, and only non-sensitive fields — never the
-// raw mobile number, DOB, Cric Heroes link, payment info, or photo on a
-// public endpoint. Mobile number is sent only in masked form (see above).
+// raw mobile number, DOB, payment info, or photo on a public endpoint.
+// Mobile number is sent only in masked form (see above). The Cric Heroes
+// link is included as-is — it's the player's own public profile link.
 module.exports = async (req, res) => {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
       .from('rpl_registrations')
-      .select('full_name, mobile_number, jersey_name, jersey_number, jersey_size')
+      .select('full_name, mobile_number, cricheroes_link, jersey_name, jersey_number, jersey_size')
       .eq('status', 'Confirmed')
       .order('full_name', { ascending: true });
 
@@ -36,6 +37,7 @@ module.exports = async (req, res) => {
     const players = data.map((p) => ({
       full_name: p.full_name,
       mobile_masked: maskMobile(p.mobile_number),
+      cricheroes_link: p.cricheroes_link,
       jersey_name: p.jersey_name,
       jersey_number: p.jersey_number,
       jersey_size: p.jersey_size,

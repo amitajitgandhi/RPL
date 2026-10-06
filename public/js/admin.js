@@ -173,11 +173,17 @@ function applyFilter() {
 }
 
 async function loadRegistrations() {
-  const res = await fetch('/api/admin/registrations', { headers: authHeaders() });
-  if (res.status === 401) return handleLogout();
-  allEntries = await res.json();
-  renderStats(allEntries);
-  applyFilter();
+  const btn = document.getElementById('refreshConfirmBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '↻ Refreshing…'; }
+  try {
+    const res = await fetch('/api/admin/registrations', { headers: authHeaders() });
+    if (res.status === 401) return handleLogout();
+    allEntries = await res.json();
+    renderStats(allEntries);
+    applyFilter();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
+  }
 }
 
 // Export happens entirely client-side from the registrations already
@@ -447,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('loginForm').addEventListener('submit', handleLogin);
   document.getElementById('logoutBtn').addEventListener('click', handleLogout);
   document.getElementById('searchBox').addEventListener('input', applyFilter);
+  document.getElementById('refreshConfirmBtn').addEventListener('click', loadRegistrations);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);
   document.getElementById('saveTeamNamesBtn').addEventListener('click', handleSaveTeamNames);
   document.getElementById('openExportBtn').addEventListener('click', () => toggleExportPanel(true));
