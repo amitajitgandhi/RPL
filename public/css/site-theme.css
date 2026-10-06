@@ -204,6 +204,18 @@ img { max-width: 100%; display: block; }
   letter-spacing: 0; font-size: .7rem;
 }
 
+/* The two Cric Heroes "how to get the URL" video links need to read clearly
+   against the dark background -- the inherited muted gray was too low
+   contrast to see. */
+.cricheroes-help a {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.cricheroes-help a:visited { color: var(--gold-light); }
+.cricheroes-help a:hover,
+.cricheroes-help a:focus { color: var(--gold-light); }
+
 .field input,
 .field select,
 .field textarea {
