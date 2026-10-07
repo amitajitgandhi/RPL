@@ -449,6 +449,7 @@ table.data-table tbody tr:hover { background: rgba(245, 197, 24, .04); }
   display: flex; align-items: center; justify-content: center;
   z-index: 1000; padding: 16px;
 }
+.modal-overlay[hidden] { display: none; }
 .modal-box { max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; }
 
 .pill { padding: 3px 10px; border-radius: 999px; font-size: .68rem; font-weight: 700; font-family: var(--font-ui); }
