@@ -154,6 +154,98 @@
       <div class="table-wrap" id="tableHolder"></div>
     </div>
   </div>
+
+  <!-- ══ EDIT REGISTRATION MODAL ══ -->
+  <div id="editRegModal" class="modal-overlay" hidden>
+    <div class="modal-box panel">
+      <h2>Edit Registration</h2>
+      <input type="hidden" id="editRegId" />
+      <div class="grid-2">
+        <div class="field">
+          <label for="editFullName">Full Name</label>
+          <input type="text" id="editFullName" />
+        </div>
+        <div class="field">
+          <label for="editMobileNumber">Mobile Number</label>
+          <input type="tel" id="editMobileNumber" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editDob">Date of Birth</label>
+          <input type="date" id="editDob" />
+        </div>
+        <div class="field">
+          <label for="editSkillset">Skillset</label>
+          <select id="editSkillset">
+            <option>Batsman</option>
+            <option>Bowler</option>
+            <option>All Rounder</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editBowlingArm">Bowling Arm</label>
+          <select id="editBowlingArm">
+            <option>Left Arm</option>
+            <option>Right Arm</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editBattingStyle">Batting Style</label>
+          <select id="editBattingStyle">
+            <option>Left Handed</option>
+            <option>Right Handed</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editJerseyName">Jersey Name</label>
+          <input type="text" id="editJerseyName" />
+        </div>
+        <div class="field">
+          <label for="editJerseyNumber">Jersey Number</label>
+          <input type="number" id="editJerseyNumber" min="0" max="999" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="editJerseySize">Jersey Size</label>
+        <select id="editJerseySize">
+          <option value="XXS-32">XXS (32) - Kids</option>
+          <option value="XS-34">XS (34) - Kids/Adult</option>
+          <option value="S-36">S (36) - Kids/Adult</option>
+          <option value="M-38">M (38) - Adult</option>
+          <option value="L-40">L (40) - Adult</option>
+          <option value="XL-42">XL (42) - Adult</option>
+          <option value="XXL-44">XXL (44) - Adult</option>
+          <option value="XXXL-46">XXXL (46) - Adult</option>
+          <option value="XXXL-48">XXXL (48) - Adult</option>
+          <option value="XXXL-50">XXXL (50) - Adult</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="editCricheroesLink">Cric Heroes Link</label>
+        <input type="url" id="editCricheroesLink" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editPaymentId">Payment ID</label>
+          <input type="text" id="editPaymentId" />
+        </div>
+        <div class="field">
+          <label for="editQrLabel">QR / Payment Method Label</label>
+          <input type="text" id="editQrLabel" />
+        </div>
+      </div>
+      <div id="editRegMsg" class="msg"></div>
+      <div class="upload-row" style="margin-top:4px;">
+        <button type="button" class="btn gold small" id="saveEditBtn">Save Changes</button>
+        <button type="button" class="btn small" id="cancelEditBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <footer>

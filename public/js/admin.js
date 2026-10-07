@@ -193,6 +193,10 @@ function renderTable(entries) {
     .map((e) => `
       <tr>
         ${CONFIRM_COLUMNS.map((c) => `<td>${c.renderCell(e)}</td>`).join('')}
+        <td class="row-actions">
+          <button class="btn small edit-reg" data-id="${e.id}">Edit</button>
+          <button class="btn small danger delete-reg" data-id="${e.id}">Delete</button>
+        </td>
       </tr>
     `)
     .join('');
@@ -206,7 +210,7 @@ function renderTable(entries) {
   holder.innerHTML = `
     <table class="data-table">
       <thead>
-        <tr>${theadCells}</tr>
+        <tr>${theadCells}<th>Actions</th></tr>
       </thead>
       <tbody>${rows}</tbody>
     </table>
@@ -267,6 +271,110 @@ function renderTable(entries) {
       }
     });
   });
+
+  holder.querySelectorAll('.edit-reg').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const entry = allEntries.find((e) => String(e.id) === String(btn.dataset.id));
+      if (entry) openEditModal(entry);
+    });
+  });
+
+  holder.querySelectorAll('.delete-reg').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const entry = allEntries.find((e) => String(e.id) === String(btn.dataset.id));
+      const name = entry ? entry.full_name : 'this registration';
+      if (!confirm(`Delete ${name}'s registration? This permanently removes their entry, photo and screenshot, and cannot be undone.`)) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/registrations/${btn.dataset.id}/status`, {
+          method: 'DELETE',
+          headers: authHeaders(),
+        });
+        if (res.status === 401) return handleLogout();
+        if (!res.ok) {
+          const result = await res.json().catch(() => ({}));
+          alert(result.error || 'Could not delete registration.');
+          btn.disabled = false;
+          return;
+        }
+        await loadRegistrations();
+      } catch (err) {
+        alert('Could not delete registration — please try again.');
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+// ---------- edit registration modal ----------
+
+function openEditModal(entry) {
+  document.getElementById('editRegId').value = entry.id;
+  document.getElementById('editFullName').value = entry.full_name || '';
+  document.getElementById('editMobileNumber').value = entry.mobile_number || '';
+  document.getElementById('editDob').value = entry.dob || '';
+  document.getElementById('editSkillset').value = entry.skillset || '';
+  document.getElementById('editBowlingArm').value = entry.bowling_arm || '';
+  document.getElementById('editBattingStyle').value = entry.batting_style || '';
+  document.getElementById('editJerseyName').value = entry.jersey_name || '';
+  document.getElementById('editJerseyNumber').value = entry.jersey_number || '';
+  document.getElementById('editJerseySize').value = entry.jersey_size || '';
+  document.getElementById('editCricheroesLink').value = entry.cricheroes_link || '';
+  document.getElementById('editPaymentId').value = entry.payment_id || '';
+  document.getElementById('editQrLabel').value = entry.qr_label || '';
+  document.getElementById('editRegMsg').textContent = '';
+  document.getElementById('editRegMsg').className = 'msg';
+  document.getElementById('editRegModal').hidden = false;
+}
+
+function closeEditModal() {
+  document.getElementById('editRegModal').hidden = true;
+}
+
+async function handleSaveEdit() {
+  const id = document.getElementById('editRegId').value;
+  const btn = document.getElementById('saveEditBtn');
+  const msg = document.getElementById('editRegMsg');
+
+  const payload = {
+    fullName: document.getElementById('editFullName').value,
+    mobileNumber: document.getElementById('editMobileNumber').value,
+    dob: document.getElementById('editDob').value,
+    skillset: document.getElementById('editSkillset').value,
+    bowlingArm: document.getElementById('editBowlingArm').value,
+    battingStyle: document.getElementById('editBattingStyle').value,
+    jerseyName: document.getElementById('editJerseyName').value,
+    jerseyNumber: document.getElementById('editJerseyNumber').value,
+    jerseySize: document.getElementById('editJerseySize').value,
+    cricheroesLink: document.getElementById('editCricheroesLink').value,
+    paymentId: document.getElementById('editPaymentId').value,
+    qrLabel: document.getElementById('editQrLabel').value,
+  };
+
+  btn.disabled = true;
+  msg.textContent = 'Saving…';
+  msg.className = 'msg';
+  try {
+    const res = await fetch(`/api/admin/registrations/${id}/status`, {
+      method: 'PATCH',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+    if (res.status === 401) return handleLogout();
+    if (!res.ok) {
+      const result = await res.json().catch(() => ({}));
+      msg.textContent = result.error || 'Could not save changes.';
+      msg.className = 'msg error';
+      return;
+    }
+    closeEditModal();
+    await loadRegistrations();
+  } catch (err) {
+    msg.textContent = 'Could not save changes — please try again.';
+    msg.className = 'msg error';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function applyFilter() {
@@ -560,6 +668,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('logoutBtn').addEventListener('click', handleLogout);
   document.getElementById('searchBox').addEventListener('input', applyFilter);
   document.getElementById('refreshConfirmBtn').addEventListener('click', loadRegistrations);
+  document.getElementById('saveEditBtn').addEventListener('click', handleSaveEdit);
+  document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);
   document.getElementById('saveTeamNamesBtn').addEventListener('click', handleSaveTeamNames);
   document.getElementById('openExportBtn').addEventListener('click', () => toggleExportPanel(true));
