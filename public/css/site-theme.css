@@ -437,6 +437,11 @@ table.data-table thead th {
 table.data-table tbody td { padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; color: var(--text); }
 table.data-table tbody tr:hover { background: rgba(245, 197, 24, .04); }
 
+/* Confirmations table: clickable-to-sort, right-click-to-copy column headers */
+.sortable-th { cursor: pointer; user-select: none; }
+.sortable-th:hover { color: var(--gold-light); }
+.sortable-th.sorted { color: var(--gold-light); }
+
 .pill { padding: 3px 10px; border-radius: 999px; font-size: .68rem; font-weight: 700; font-family: var(--font-ui); }
 .pill-gold { background: rgba(245, 197, 24, .18); color: var(--gold); }
 .pill-green { background: rgba(34, 197, 94, .18); color: #86efac; }
