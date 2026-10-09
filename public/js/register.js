@@ -258,6 +258,10 @@ async function handleSubmit(e) {
       showMsg('Please enter your payment ID.', 'error');
       return;
     }
+    if (fileInput.files[0].size > MAX_PHOTO_BYTES) {
+      showMsg('Payment screenshot is larger than 10MB — please choose a smaller file.', 'error');
+      return;
+    }
   }
 
   if (!isValidCricheroesLink(form.cricheroesLink.value)) {
@@ -268,38 +272,55 @@ async function handleSubmit(e) {
   btn.disabled = true;
   btn.textContent = 'Uploading photo…';
 
+  let photoPath;
   try {
-    const photoPath = await uploadToBucket('rpl-photos', photoInput.files[0]);
+    photoPath = await uploadToBucket('rpl-photos', photoInput.files[0]);
+  } catch (err) {
+    console.error(err);
+    showMsg('Could not upload your photo (' + (err.message || 'please check your connection') + '). Please try again.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Submit Registration';
+    return;
+  }
 
-    let screenshotPath = '';
-    if (selectedPaymentMethod === 'qr') {
-      btn.textContent = 'Uploading screenshot…';
+  let screenshotPath = '';
+  if (selectedPaymentMethod === 'qr') {
+    btn.textContent = 'Uploading screenshot…';
+    try {
       screenshotPath = await uploadToBucket('rpl-screenshots', fileInput.files[0]);
+    } catch (err) {
+      console.error(err);
+      showMsg('Could not upload your payment screenshot (' + (err.message || 'please check your connection') + '). Please try again.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit Registration';
+      return;
     }
+  }
 
-    btn.textContent = 'Submitting…';
+  btn.textContent = 'Submitting…';
 
-    const payload = {
-      fullName: form.fullName.value,
-      mobileNumber: form.mobileNumber.value,
-      dob: form.dob.value,
-      skillset: form.skillset.value,
-      bowlingArm: form.bowlingArm.value,
-      battingStyle: form.battingStyle.value,
-      cricheroesLink: form.cricheroesLink.value,
-      jerseyName: form.jerseyName.value,
-      jerseyNumber: form.jerseyNumber.value,
-      jerseySize: form.jerseySize.value,
-      paymentId: paymentIdValue,
-      paymentMethod: selectedPaymentMethod,
-      qrLabel: selectedPaymentLabel,
-      paymentIdAutoDetected: selectedPaymentMethod === 'cash' ? null : paymentIdAutoDetected,
-      confirmCorrect: document.getElementById('confirmCorrect').checked,
-      agreeTC: document.getElementById('agreeTC').checked,
-      photoPath,
-      screenshotPath,
-    };
+  const payload = {
+    fullName: form.fullName.value,
+    mobileNumber: form.mobileNumber.value,
+    dob: form.dob.value,
+    skillset: form.skillset.value,
+    bowlingArm: form.bowlingArm.value,
+    battingStyle: form.battingStyle.value,
+    cricheroesLink: form.cricheroesLink.value,
+    jerseyName: form.jerseyName.value,
+    jerseyNumber: form.jerseyNumber.value,
+    jerseySize: form.jerseySize.value,
+    paymentId: paymentIdValue,
+    paymentMethod: selectedPaymentMethod,
+    qrLabel: selectedPaymentLabel,
+    paymentIdAutoDetected: selectedPaymentMethod === 'cash' ? null : paymentIdAutoDetected,
+    confirmCorrect: document.getElementById('confirmCorrect').checked,
+    agreeTC: document.getElementById('agreeTC').checked,
+    photoPath,
+    screenshotPath,
+  };
 
+  try {
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -325,7 +346,7 @@ async function handleSubmit(e) {
     btn.textContent = 'Submitted ✓';
   } catch (err) {
     console.error(err);
-    showMsg('Something went wrong uploading your files or submitting the form. Please try again.', 'error');
+    showMsg('Your file(s) uploaded, but the registration could not be submitted (' + (err.message || 'please check your connection') + '). Please try again — you will need to reselect your files.', 'error');
     btn.disabled = false;
     btn.textContent = 'Submit Registration';
   }
