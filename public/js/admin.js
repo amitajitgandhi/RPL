@@ -174,6 +174,73 @@ const CONFIRM_COLUMNS = [
           </select>` },
 ];
 
+// Which Confirmations-table columns the admin has chosen to hide, persisted
+// per-browser (localStorage) so the chosen view survives a page refresh.
+// Independent of the CSV export's own column selector below -- hiding a
+// column on-screen doesn't affect what gets exported, and vice versa.
+const CONFIRM_HIDDEN_COLS_KEY = 'rplConfirmHiddenColumns';
+
+function loadHiddenColumns() {
+  try {
+    const raw = localStorage.getItem(CONFIRM_HIDDEN_COLS_KEY);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch (err) {
+    // localStorage unavailable (private browsing, etc.) -- fall back to
+    // showing every column rather than failing to render the table.
+  }
+  return new Set();
+}
+
+function saveHiddenColumns() {
+  try {
+    localStorage.setItem(CONFIRM_HIDDEN_COLS_KEY, JSON.stringify(Array.from(hiddenColumns)));
+  } catch (err) {
+    // Nothing to persist to -- the choice just won't survive a refresh.
+  }
+}
+
+let hiddenColumns = loadHiddenColumns();
+
+function renderColumnsMenu() {
+  const menu = document.getElementById('columnsMenu');
+  if (!menu) return;
+
+  menu.innerHTML = `
+    <div class="export-columns-grid">
+      ${CONFIRM_COLUMNS.map((c) => `
+        <label><input type="checkbox" class="col-toggle" data-key="${c.key}" ${hiddenColumns.has(c.key) ? '' : 'checked'} /> ${escapeHtml(c.label)}</label>
+      `).join('')}
+    </div>
+    <div class="col-picker-actions">
+      <button type="button" class="btn small" id="colShowAll">Show all</button>
+      <button type="button" class="btn small" id="colHideAll">Hide all</button>
+    </div>
+  `;
+
+  menu.querySelectorAll('.col-toggle').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) hiddenColumns.delete(cb.dataset.key);
+      else hiddenColumns.add(cb.dataset.key);
+      saveHiddenColumns();
+      applyFilter();
+    });
+  });
+  menu.querySelector('#colShowAll').addEventListener('click', () => {
+    hiddenColumns.clear();
+    saveHiddenColumns();
+    renderColumnsMenu();
+    applyFilter();
+  });
+  menu.querySelector('#colHideAll').addEventListener('click', () => {
+    // Keep Name visible -- hiding every column (including it) would leave
+    // an all-but-empty-looking table with no way to tell rows apart.
+    CONFIRM_COLUMNS.forEach((c) => { if (c.key !== 'full_name') hiddenColumns.add(c.key); });
+    saveHiddenColumns();
+    renderColumnsMenu();
+    applyFilter();
+  });
+}
+
 function renderTable(entries) {
   const holder = document.getElementById('tableHolder');
   document.getElementById('countLabel').textContent = `${entries.length} shown`;
@@ -189,10 +256,12 @@ function renderTable(entries) {
     return confirmSortDir === 'asc' ? cmp : -cmp;
   });
 
+  const visibleColumns = CONFIRM_COLUMNS.filter((c) => !hiddenColumns.has(c.key));
+
   const rows = sorted
     .map((e) => `
       <tr>
-        ${CONFIRM_COLUMNS.map((c) => `<td>${c.renderCell(e)}</td>`).join('')}
+        ${visibleColumns.map((c) => `<td>${c.renderCell(e)}</td>`).join('')}
         <td class="row-actions">
           <button class="btn small edit-reg" data-id="${e.id}">Edit</button>
           <button class="btn small danger delete-reg" data-id="${e.id}">Delete</button>
@@ -201,7 +270,7 @@ function renderTable(entries) {
     `)
     .join('');
 
-  const theadCells = CONFIRM_COLUMNS.map((c) => {
+  const theadCells = visibleColumns.map((c) => {
     const active = c.key === confirmSortKey;
     const arrow = active ? (confirmSortDir === 'asc' ? ' ▲' : ' ▼') : '';
     return `<th class="sortable-th${active ? ' sorted' : ''}" data-key="${c.key}" title="Click to sort — right-click to copy this column">${escapeHtml(c.label)}${arrow}</th>`;
@@ -668,6 +737,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('logoutBtn').addEventListener('click', handleLogout);
   document.getElementById('searchBox').addEventListener('input', applyFilter);
   document.getElementById('refreshConfirmBtn').addEventListener('click', loadRegistrations);
+  document.getElementById('columnsBtn').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const menu = document.getElementById('columnsMenu');
+    const opening = menu.hidden;
+    if (opening) renderColumnsMenu();
+    menu.hidden = !opening;
+  });
+  document.addEventListener('click', (ev) => {
+    const menu = document.getElementById('columnsMenu');
+    const btn = document.getElementById('columnsBtn');
+    if (menu && !menu.hidden && !menu.contains(ev.target) && ev.target !== btn) {
+      menu.hidden = true;
+    }
+  });
   document.getElementById('saveEditBtn').addEventListener('click', handleSaveEdit);
   document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);

@@ -444,6 +444,24 @@ table.data-table tbody tr:hover { background: rgba(245, 197, 24, .04); }
 
 .row-actions { display: flex; gap: 6px; white-space: nowrap; }
 
+.col-picker { position: relative; display: inline-block; }
+.col-picker-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 500;
+  background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; min-width: 230px; max-height: 320px; overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+}
+.col-picker-menu[hidden] { display: none; }
+.col-picker-menu label {
+  display: flex; align-items: center; gap: 8px; padding: 5px 2px;
+  font-size: .78rem; font-family: var(--font-ui); color: var(--text);
+  cursor: pointer; white-space: nowrap;
+}
+.col-picker-menu label:hover { color: var(--gold-light); }
+.col-picker-actions {
+  display: flex; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(0, 0, 0, .6);
   display: flex; align-items: center; justify-content: center;

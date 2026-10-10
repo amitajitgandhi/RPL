@@ -149,10 +149,14 @@
   <div id="tab-confirm" class="tab-panel" hidden>
     <div class="panel">
       <h2>Player Confirmations</h2>
-      <p class="note">Click a column header to sort by it (click again to reverse) — right-click a header to copy that whole column.</p>
+      <p class="note">Click a column header to sort by it (click again to reverse), right-click a header to copy that whole column, or use Columns to show/hide ones you don't need.</p>
       <div class="toolbar">
         <input type="search" id="searchBox" placeholder="Search by name, phone, email…" />
         <button type="button" class="btn small" id="refreshConfirmBtn">↻ Refresh</button>
+        <div class="col-picker">
+          <button type="button" class="btn small" id="columnsBtn">☰ Columns</button>
+          <div class="col-picker-menu" id="columnsMenu" hidden></div>
+        </div>
         <span style="align-self:center; color:var(--muted); font-size:.8rem;" id="countLabel"></span>
       </div>
       <div class="table-wrap" id="tableHolder"></div>
