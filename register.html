@@ -175,6 +175,9 @@
         </div>
       </div>
 
+      <!-- Screenshot Upload / Payment ID temporarily removed -- RPL is cash-only
+           right now (no online/QR payment option). To revive: delete this
+           comment wrapper, and in public/js/register.js set CASH_ONLY = false.
       <div id="digitalPaymentFields" style="display:none;">
         <div class="field" style="margin-top:16px;">
           <label for="paymentScreenshot">Screenshot Upload *</label>
@@ -189,11 +192,29 @@
           <input type="text" id="paymentId" placeholder="e.g. 123456789012" />
         </div>
       </div>
+      -->
 
-      <div id="cashNote" class="notice" style="display:none; margin:16px 0;">
-        💵 You've chosen to pay by Cash. Please make the payment at the earliest —
+      <div id="cashNote" class="notice" style="margin:16px 0;">
+        💵 Please pay the registration fee in cash to one of the contacts below,
         ideally within <strong>24 hours</strong> of submitting this form — otherwise your
         spot may be given to the next player on the waiting list.
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="pay-box">
+          <div class="pay-details">
+            <div class="fee-label">Mukesh Oswal</div>
+            <div class="fee" style="font-size:1.4rem;">9326166622</div>
+            <div class="fine-print">Timber Market</div>
+          </div>
+        </div>
+        <div class="pay-box">
+          <div class="pay-details">
+            <div class="fee-label">Hitesh Oswal</div>
+            <div class="fee" style="font-size:1.4rem;">8600930308</div>
+            <div class="fine-print">Ravivar peth</div>
+          </div>
+        </div>
       </div>
 
       <div class="checkbox-row">

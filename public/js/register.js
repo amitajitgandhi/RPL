@@ -1,5 +1,12 @@
 let supabaseClient = null;
 
+// RPL currently only accepts Cash payment -- the Online/QR option, the
+// screenshot + payment ID fields, and OCR are all unused while this is
+// true. To bring Online back: flip this to false (the original logic
+// below is untouched and will work again), and delete the comment
+// wrapper around #digitalPaymentFields in register.html.
+const CASH_ONLY = true;
+
 async function loadConfig() {
   const res = await fetch('/api/config');
   const cfg = await res.json();
@@ -48,6 +55,13 @@ function toggleCashNote(show) {
 }
 
 function loadMethodTiles() {
+  if (CASH_ONLY) {
+    selectedPaymentMethod = 'cash';
+    selectedPaymentLabel = 'Cash';
+    toggleCashNote(true);
+    return;
+  }
+
   const holder = document.getElementById('methodGallery');
 
   holder.innerHTML = `
@@ -165,7 +179,8 @@ async function runOcr(file) {
     const { data } = await Tesseract.recognize(file, 'eng');
     const txnId = extractTxnId(data.text || '');
     if (txnId) {
-      document.getElementById('paymentId').value = txnId;
+      const paymentIdInput = document.getElementById('paymentId');
+      if (paymentIdInput) paymentIdInput.value = txnId;
       paymentIdAutoDetected = true;
       setOcrStatus('Detected payment ID "' + txnId + '" — please double-check it against your screenshot.', 'ok');
     } else {
@@ -236,14 +251,16 @@ async function handleSubmit(e) {
     return;
   }
 
-  if (!document.querySelector('input[name="topMethodChoice"]:checked')) {
-    showMsg('Please select how you are paying (Cash or Online).', 'error');
-    return;
-  }
+  if (!CASH_ONLY) {
+    if (!document.querySelector('input[name="topMethodChoice"]:checked')) {
+      showMsg('Please select how you are paying (Cash or Online).', 'error');
+      return;
+    }
 
-  if (!selectedPaymentMethod) {
-    showMsg('Please select which QR code you paid to.', 'error');
-    return;
+    if (!selectedPaymentMethod) {
+      showMsg('Please select which QR code you paid to.', 'error');
+      return;
+    }
   }
 
   const fileInput = document.getElementById('paymentScreenshot');
@@ -356,11 +373,11 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
-  document.getElementById('paymentScreenshot').addEventListener('change', (e) => {
+  document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) runOcr(file);
   });
-  document.getElementById('paymentId').addEventListener('input', () => {
+  document.getElementById('paymentId')?.addEventListener('input', () => {
     paymentIdAutoDetected = false;
   });
   document.getElementById('photoUpload').addEventListener('change', (e) => {
