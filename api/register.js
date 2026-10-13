@@ -2,7 +2,7 @@ const { getSupabase } = require('../lib/supabase');
 const config = require('../lib/config');
 
 function isValidMobile(mobile) {
-  return /^[0-9+\-\s()]{7,20}$/.test(mobile);
+  return /^[0-9]{10}$/.test(String(mobile || '').trim());
 }
 
 function isValidCricheroesLink(url) {

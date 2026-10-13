@@ -61,7 +61,8 @@
         </div>
         <div class="field">
           <label for="mobileNumber">Mobile Number *</label>
-          <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="+91 9XXXXXXXXX" required />
+          <input type="tel" id="mobileNumber" name="mobileNumber" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="10-digit mobile number, without +91" placeholder="9XXXXXXXXX" required />
+          <div class="hint">10 digits only — no +91 prefix.</div>
         </div>
       </div>
 

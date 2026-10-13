@@ -380,6 +380,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('paymentId')?.addEventListener('input', () => {
     paymentIdAutoDetected = false;
   });
+  document.getElementById('mobileNumber').addEventListener('input', (e) => {
+    // Keep only digits and cap at 10 -- the backend also rejects anything
+    // else, but stripping live avoids a confusing "invalid format" message
+    // after someone pastes a number with spaces, dashes, or a +91 prefix.
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
   document.getElementById('photoUpload').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
