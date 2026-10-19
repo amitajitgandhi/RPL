@@ -28,18 +28,18 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}` });
   }
 
+  // RPL registration accepts QR payment only; reject cash submissions even
+  // if a client bypasses the public form UI.
   const paymentMethod = String(b.paymentMethod || '').trim();
-  if (paymentMethod !== 'qr' && paymentMethod !== 'cash') {
-    return res.status(400).json({ error: 'Please select how you are paying (QR or Cash).' });
+  if (paymentMethod !== 'qr') {
+    return res.status(400).json({ error: 'Please pay using one of the active QR codes and select the QR code you paid to.' });
   }
   if (!String(b.qrLabel || '').trim()) {
-    return res.status(400).json({ error: 'Missing payment method label.' });
+    return res.status(400).json({ error: 'Please select the QR code you paid to.' });
   }
-  if (paymentMethod === 'qr') {
-    const qrRequired = ['paymentId', 'screenshotPath'].filter((f) => !String(b[f] || '').trim());
-    if (qrRequired.length) {
-      return res.status(400).json({ error: `Missing required field(s): ${qrRequired.join(', ')}` });
-    }
+  const qrRequired = ['paymentId', 'screenshotPath'].filter((f) => !String(b[f] || '').trim());
+  if (qrRequired.length) {
+    return res.status(400).json({ error: `Missing required field(s): ${qrRequired.join(', ')}` });
   }
   if (!isValidMobile(b.mobileNumber)) {
     return res.status(400).json({ error: 'Please enter a valid mobile number.' });

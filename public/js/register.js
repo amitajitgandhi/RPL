@@ -1,11 +1,7 @@
 let supabaseClient = null;
 
-// RPL currently only accepts Cash payment -- the Online/QR option, the
-// screenshot + payment ID fields, and OCR are all unused while this is
-// true. To bring Online back: flip this to false (the original logic
-// below is untouched and will work again), and delete the comment
-// wrapper around #digitalPaymentFields in register.html.
-const CASH_ONLY = true;
+// RPL registration accepts QR payment only. Active QR codes are managed in Admin → QR Codes.
+const QR_ONLY = true;
 
 async function loadConfig() {
   const res = await fetch('/api/config');
@@ -32,77 +28,32 @@ async function loadConfig() {
   return cfg;
 }
 
-// Which payment method the visitor picks — Cash, or a specific QR code (by
-// its label, rotated during the registration window). Only the label is
-// recorded on the registration, not a database id, so it reads clearly in
-// the admin dashboard even after a QR code is later removed.
-let selectedPaymentMethod = null; // 'qr' | 'cash'
+// QR-only payment: the selected QR label is stored with the registration so
+// the admin dashboard can identify which account received the payment.
+let selectedPaymentMethod = 'qr';
 let selectedPaymentLabel = '';
 let qrCodesLoaded = false;
-// Whether the payment/transaction ID was successfully auto-detected via OCR
-// from the uploaded screenshot (true), entered/left for manual entry (false),
-// or not applicable because Cash was chosen (null).
 let paymentIdAutoDetected = null;
 
 function toggleDigitalFields(show) {
-  document.getElementById('digitalPaymentFields').style.display = show ? '' : 'none';
-  document.getElementById('paymentScreenshot').required = show;
-  document.getElementById('paymentId').required = show;
-}
-
-function toggleCashNote(show) {
-  document.getElementById('cashNote').style.display = show ? '' : 'none';
+  const fields = document.getElementById('digitalPaymentFields');
+  const screenshot = document.getElementById('paymentScreenshot');
+  const paymentId = document.getElementById('paymentId');
+  if (fields) fields.style.display = show ? '' : 'none';
+  if (screenshot) screenshot.required = show;
+  if (paymentId) paymentId.required = show;
 }
 
 function loadMethodTiles() {
-  if (CASH_ONLY) {
-    selectedPaymentMethod = 'cash';
-    toggleCashNote(true);
-    // selectedPaymentLabel is set from whichever cash-collection-point
-    // radio the player picks (see the listener wired in DOMContentLoaded
-    // below), so the admin Confirmations table shows who they'll be
-    // paying -- not just a generic "Cash".
-    return;
+  // No cash or payment-method selector on the RPL registration page.
+  const methodGallery = document.getElementById('methodGallery');
+  if (methodGallery) methodGallery.style.display = 'none';
+  const qrSection = document.getElementById('onlineQrSection');
+  if (qrSection) qrSection.style.display = '';
+  if (!qrCodesLoaded) {
+    qrCodesLoaded = true;
+    loadQrCodes();
   }
-
-  const holder = document.getElementById('methodGallery');
-
-  holder.innerHTML = `
-    <label class="qr-item qr-selectable">
-      <input type="radio" name="topMethodChoice" value="online" required />
-      <div class="qr-cash-icon">📱</div>
-      <div class="qr-label">Online</div>
-    </label>
-    <label class="qr-item qr-selectable">
-      <input type="radio" name="topMethodChoice" value="cash" required />
-      <div class="qr-cash-icon">💵</div>
-      <div class="qr-label">Cash</div>
-    </label>
-  `;
-
-  holder.querySelectorAll('input[name="topMethodChoice"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      const onlineSection = document.getElementById('onlineQrSection');
-      if (radio.value === 'cash') {
-        selectedPaymentMethod = 'cash';
-        selectedPaymentLabel = 'Cash';
-        paymentIdAutoDetected = null;
-        onlineSection.style.display = 'none';
-        toggleDigitalFields(false);
-        toggleCashNote(true);
-      } else {
-        selectedPaymentMethod = null;
-        selectedPaymentLabel = '';
-        onlineSection.style.display = '';
-        toggleDigitalFields(false);
-        toggleCashNote(false);
-        if (!qrCodesLoaded) {
-          qrCodesLoaded = true;
-          loadQrCodes();
-        }
-      }
-    });
-  });
 }
 
 async function loadQrCodes() {
@@ -112,7 +63,9 @@ async function loadQrCodes() {
     const codes = await res.json();
 
     if (!codes.length) {
-      holder.innerHTML = '<div class="qr-loading">No QR codes are active right now — please choose Cash instead.</div>';
+      holder.innerHTML = '<div class="qr-loading">No active QR codes are available right now. Please contact the organizers before submitting your registration.</div>';
+      selectedPaymentMethod = null;
+      toggleDigitalFields(false);
       return;
     }
 
@@ -254,18 +207,8 @@ async function handleSubmit(e) {
     return;
   }
 
-  if (!CASH_ONLY) {
-    if (!document.querySelector('input[name="topMethodChoice"]:checked')) {
-      showMsg('Please select how you are paying (Cash or Online).', 'error');
-      return;
-    }
-
-    if (!selectedPaymentMethod) {
-      showMsg('Please select which QR code you paid to.', 'error');
-      return;
-    }
-  } else if (!selectedPaymentLabel) {
-    showMsg('Please select the location where you will deposit your cash payment.', 'error');
+  if (selectedPaymentMethod !== 'qr' || !selectedPaymentLabel) {
+    showMsg('Please select the QR code you paid to.', 'error');
     return;
   }
 
@@ -336,7 +279,7 @@ async function handleSubmit(e) {
     paymentId: paymentIdValue,
     paymentMethod: selectedPaymentMethod,
     qrLabel: selectedPaymentLabel,
-    paymentIdAutoDetected: selectedPaymentMethod === 'cash' ? null : paymentIdAutoDetected,
+    paymentIdAutoDetected,
     confirmCorrect: document.getElementById('confirmCorrect').checked,
     agreeTC: document.getElementById('agreeTC').checked,
     photoPath,
@@ -358,9 +301,7 @@ async function handleSubmit(e) {
       return;
     }
 
-    const followUp = selectedPaymentMethod === 'cash'
-      ? 'Please make the payment at the earliest — ideally within 24 hours of this submission — or your spot may be given to the next player on the waiting list.'
-      : 'We will verify your payment shortly.';
+    const followUp = 'We will verify your payment shortly.';
     const successPrefix = 'Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' Once your payment is verified, you will appear in the confirmed players list at';
     showSuccessMsg(successPrefix, 'https://ramseen-premier-league.vercel.app/players', 'ramseen-premier-league.vercel.app/players');
     form.reset();
@@ -379,11 +320,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
-  document.querySelectorAll('input[name="cashLocation"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      if (radio.checked) selectedPaymentLabel = radio.value;
-    });
-  });
   document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) runOcr(file);

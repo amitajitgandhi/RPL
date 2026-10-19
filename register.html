@@ -164,25 +164,20 @@
         </div>
       </div>
 
-      <div id="methodGallery" class="qr-gallery" style="margin-top:16px;"></div>
-
-      <div id="onlineQrSection" style="display:none; margin-top:16px;">
+      <div id="onlineQrSection" style="margin-top:16px;">
+        <div style="margin-bottom:10px; color:var(--muted); font-size:.9rem;">
+          Scan one of the active QR codes below to pay the registration fee. Then select the QR code you paid to and upload your payment screenshot.
+        </div>
         <div id="qrGallery" class="qr-gallery">
           <div class="qr-loading">Loading QR codes…</div>
         </div>
-        <div style="margin-top:10px; color: var(--muted); font-size:.8rem;">
-          Select the QR code you paid to, then upload your payment screenshot below —
-          we'll try to auto-read the payment ID for you.
-        </div>
       </div>
 
-      <!-- Screenshot Upload / Payment ID temporarily removed -- RPL is cash-only
-           right now (no online/QR payment option). To revive: delete this
-           comment wrapper, and in public/js/register.js set CASH_ONLY = false.
       <div id="digitalPaymentFields" style="display:none;">
         <div class="field" style="margin-top:16px;">
-          <label for="paymentScreenshot">Screenshot Upload *</label>
+          <label for="paymentScreenshot">Payment Screenshot *</label>
           <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" />
+          <div class="hint">Upload a screenshot showing your completed payment.</div>
           <div id="ocrStatus" class="ocr-status"></div>
         </div>
 
@@ -192,36 +187,6 @@
           </label>
           <input type="text" id="paymentId" placeholder="e.g. 123456789012" />
         </div>
-      </div>
-      -->
-
-      <div id="cashNote" class="notice" style="margin:16px 0;">
-        💵 Please pay the registration fee in cash to one of the contacts below,
-        ideally within <strong>24 hours</strong> of submitting this form — otherwise your
-        spot may be given to the next player on the waiting list.
-      </div>
-
-      <div class="notice" style="margin-bottom:10px;">
-        Please select the location where you will deposit your cash payment.
-      </div>
-
-      <div class="grid-2" style="margin-bottom:16px;">
-        <label class="pay-box pay-box-selectable">
-          <input type="radio" name="cashLocation" value="Mukesh Oswal – Timber Market" required />
-          <div class="pay-details">
-            <div class="fee-label">Mukesh Oswal</div>
-            <div class="fee" style="font-size:1.4rem;">9326166622</div>
-            <div class="fine-print">Timber Market</div>
-          </div>
-        </label>
-        <label class="pay-box pay-box-selectable">
-          <input type="radio" name="cashLocation" value="Hitesh Oswal – Ravivar Peth" required />
-          <div class="pay-details">
-            <div class="fee-label">Hitesh Oswal</div>
-            <div class="fee" style="font-size:1.4rem;">8600930308</div>
-            <div class="fine-print">Ravivar peth</div>
-          </div>
-        </label>
       </div>
 
       <div class="checkbox-row">
