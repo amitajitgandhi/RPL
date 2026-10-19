@@ -323,6 +323,23 @@ img { max-width: 100%; display: block; }
   margin-top: 0;
 }
 
+/* Selectable cash-collection-point cards on the register page (same
+   layout as .pay-box, but the whole card is a clickable radio label). */
+.pay-box.pay-box-selectable {
+  cursor: pointer;
+  border: 2px solid var(--border);
+  transition: border-color .2s, background .2s;
+}
+.pay-box.pay-box-selectable input[type="radio"] {
+  width: 20px; height: 20px; flex-shrink: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.pay-box.pay-box-selectable:has(input:checked) {
+  border-color: var(--gold);
+  background: rgba(245, 197, 24, .08);
+}
+
 .pay-details { flex: 1; min-width: 200px; }
 .pay-details .fee-label { font-family: var(--font-ui); font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .pay-details .fee { font-family: var(--font-head); font-size: 2rem; color: var(--gold); letter-spacing: 1px; }

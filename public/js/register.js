@@ -57,8 +57,11 @@ function toggleCashNote(show) {
 function loadMethodTiles() {
   if (CASH_ONLY) {
     selectedPaymentMethod = 'cash';
-    selectedPaymentLabel = 'Cash';
     toggleCashNote(true);
+    // selectedPaymentLabel is set from whichever cash-collection-point
+    // radio the player picks (see the listener wired in DOMContentLoaded
+    // below), so the admin Confirmations table shows who they'll be
+    // paying -- not just a generic "Cash".
     return;
   }
 
@@ -261,6 +264,9 @@ async function handleSubmit(e) {
       showMsg('Please select which QR code you paid to.', 'error');
       return;
     }
+  } else if (!selectedPaymentLabel) {
+    showMsg('Please select the location where you will deposit your cash payment.', 'error');
+    return;
   }
 
   const fileInput = document.getElementById('paymentScreenshot');
@@ -373,6 +379,11 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
+  document.querySelectorAll('input[name="cashLocation"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) selectedPaymentLabel = radio.value;
+    });
+  });
   document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) runOcr(file);
