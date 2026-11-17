@@ -132,6 +132,12 @@ const CONFIRM_COLUMNS = [
   { key: 'skillset', label: 'Skillset',
     getValue: (e) => e.skillset || '', getText: (e) => e.skillset || '',
     renderCell: (e) => escapeHtml(e.skillset) },
+  { key: 'ramseen_son_in_law', label: 'Ramseen Son-in-Law',
+    getValue: (e) => e.ramseen_son_in_law || '', getText: (e) => e.ramseen_son_in_law || '',
+    renderCell: (e) => escapeHtml(e.ramseen_son_in_law) },
+  { key: 'father_in_law_full_name', label: 'Father-in-Law Name',
+    getValue: (e) => e.father_in_law_full_name || '', getText: (e) => e.father_in_law_full_name || '',
+    renderCell: (e) => escapeHtml(e.father_in_law_full_name) },
   { key: 'bowling_arm', label: 'Bowling Arm',
     getValue: (e) => e.bowling_arm || '', getText: (e) => e.bowling_arm || '',
     renderCell: (e) => escapeHtml(e.bowling_arm) },
@@ -385,6 +391,9 @@ function openEditModal(entry) {
   document.getElementById('editSkillset').value = entry.skillset || '';
   document.getElementById('editBowlingArm').value = entry.bowling_arm || '';
   document.getElementById('editBattingStyle').value = entry.batting_style || '';
+  document.getElementById('editRamseenSonInLaw').value = entry.ramseen_son_in_law || 'No';
+  document.getElementById('editFatherInLawFullName').value = entry.father_in_law_full_name || '';
+  toggleEditFatherInLawField();
   document.getElementById('editJerseyName').value = entry.jersey_name || '';
   document.getElementById('editJerseyNumber').value = entry.jersey_number || '';
   document.getElementById('editJerseySize').value = entry.jersey_size || '';
@@ -394,6 +403,15 @@ function openEditModal(entry) {
   document.getElementById('editRegMsg').textContent = '';
   document.getElementById('editRegMsg').className = 'msg';
   document.getElementById('editRegModal').hidden = false;
+}
+
+function toggleEditFatherInLawField() {
+  const isSonInLaw = document.getElementById('editRamseenSonInLaw').value === 'Yes';
+  const wrapper = document.getElementById('editFatherInLawField');
+  const nameInput = document.getElementById('editFatherInLawFullName');
+  wrapper.hidden = !isSonInLaw;
+  nameInput.required = isSonInLaw;
+  if (!isSonInLaw) nameInput.value = '';
 }
 
 function closeEditModal() {
@@ -412,6 +430,9 @@ async function handleSaveEdit() {
     skillset: document.getElementById('editSkillset').value,
     bowlingArm: document.getElementById('editBowlingArm').value,
     battingStyle: document.getElementById('editBattingStyle').value,
+    ramseenSonInLaw: document.getElementById('editRamseenSonInLaw').value,
+    fatherInLawFullName: document.getElementById('editRamseenSonInLaw').value === 'Yes'
+      ? document.getElementById('editFatherInLawFullName').value.trim() : '',
     jerseyName: document.getElementById('editJerseyName').value,
     jerseyNumber: document.getElementById('editJerseyNumber').value,
     jerseySize: document.getElementById('editJerseySize').value,
@@ -478,6 +499,8 @@ const EXPORT_COLUMNS = [
   { key: 'mobile_number', label: 'Mobile' },
   { key: 'dob', label: 'DOB' },
   { key: 'skillset', label: 'Skillset' },
+  { key: 'ramseen_son_in_law', label: 'Ramseen Son-in-Law' },
+  { key: 'father_in_law_full_name', label: 'Father-in-Law Full Name' },
   { key: 'bowling_arm', label: 'Bowling Arm' },
   { key: 'batting_style', label: 'Batting Style' },
   { key: 'jersey_name', label: 'Jersey Name' },
@@ -752,6 +775,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   document.getElementById('saveEditBtn').addEventListener('click', handleSaveEdit);
+  document.getElementById('editRamseenSonInLaw').addEventListener('change', toggleEditFatherInLawField);
   document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
   document.getElementById('qrUploadForm').addEventListener('submit', handleQrUpload);
   document.getElementById('saveTeamNamesBtn').addEventListener('click', handleSaveTeamNames);
