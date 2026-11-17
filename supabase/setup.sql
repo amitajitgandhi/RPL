@@ -155,3 +155,8 @@ using (bucket_id = 'rpl-photos');
 -- from the uploaded screenshot (true), entered manually (false), or not
 -- applicable for a Cash payment (null).
 alter table rpl_registrations add column if not exists payment_id_auto_detected boolean;
+
+
+-- Ramseen Son-in-Law registration details (safe to re-run).
+alter table rpl_registrations add column if not exists ramseen_son_in_law text;
+alter table rpl_registrations add column if not exists father_in_law_full_name text;
