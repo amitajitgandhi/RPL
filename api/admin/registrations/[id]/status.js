@@ -16,6 +16,8 @@ const EDITABLE_FIELD_MAP = {
   skillset: 'skillset',
   bowlingArm: 'bowling_arm',
   battingStyle: 'batting_style',
+  ramseenSonInLaw: 'ramseen_son_in_law',
+  fatherInLawFullName: 'father_in_law_full_name',
   jerseyName: 'jersey_name',
   jerseyNumber: 'jersey_number',
   jerseySize: 'jersey_size',
@@ -90,6 +92,18 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: `Status must be one of: ${VALID_STATUSES.join(', ')}` });
     }
     updates.status = body.status;
+  }
+
+  if (body.ramseenSonInLaw !== undefined) {
+    if (!['Yes', 'No'].includes(String(body.ramseenSonInLaw))) {
+      return res.status(400).json({ error: 'Ramseen Son-in-Law must be Yes or No.' });
+    }
+    if (body.ramseenSonInLaw === 'No') {
+      updates.father_in_law_full_name = null;
+    }
+  }
+  if (body.ramseenSonInLaw === 'Yes' && !String(body.fatherInLawFullName || '').trim()) {
+    return res.status(400).json({ error: 'Father-in-Law full name is required when Ramseen Son-in-Law is Yes.' });
   }
 
   for (const [bodyKey, column] of Object.entries(EDITABLE_FIELD_MAP)) {
