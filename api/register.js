@@ -22,10 +22,20 @@ module.exports = async (req, res) => {
   const required = [
     'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
     'photoPath', 'cricheroesLink', 'jerseyName', 'jerseyNumber', 'jerseySize',
+    'ramseenSonInLaw',
   ];
   const missing = required.filter((f) => !String(b[f] || '').trim());
   if (missing.length) {
     return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}` });
+  }
+
+  const ramseenSonInLaw = String(b.ramseenSonInLaw || '').trim();
+  const fatherInLawFullName = String(b.fatherInLawFullName || '').trim();
+  if (!['Yes', 'No'].includes(ramseenSonInLaw)) {
+    return res.status(400).json({ error: 'Please select whether you are a Ramseen Son-in-Law.' });
+  }
+  if (ramseenSonInLaw === 'Yes' && !fatherInLawFullName) {
+    return res.status(400).json({ error: 'Father-in-Law full name is required for Ramseen Son-in-Law registrations.' });
   }
 
   // RPL registration accepts QR payment only; reject cash submissions even
@@ -74,6 +84,8 @@ module.exports = async (req, res) => {
         skillset: String(b.skillset).trim(),
         bowling_arm: String(b.bowlingArm).trim(),
         batting_style: String(b.battingStyle).trim(),
+        ramseen_son_in_law: ramseenSonInLaw,
+        father_in_law_full_name: ramseenSonInLaw === 'Yes' ? fatherInLawFullName : null,
         photo_path: String(b.photoPath).trim(),
         cricheroes_link: String(b.cricheroesLink).trim(),
         jersey_name: String(b.jerseyName).trim(),
