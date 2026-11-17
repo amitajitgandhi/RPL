@@ -190,6 +190,18 @@ async function uploadToBucket(bucket, file) {
   return path;
 }
 
+function toggleSonInLawField() {
+  const choice = document.getElementById('ramseenSonInLaw');
+  const wrapper = document.getElementById('fatherInLawField');
+  const nameInput = document.getElementById('fatherInLawFullName');
+  const isSonInLaw = choice && choice.value === 'Yes';
+  if (wrapper) wrapper.hidden = !isSonInLaw;
+  if (nameInput) {
+    nameInput.required = Boolean(isSonInLaw);
+    if (!isSonInLaw) nameInput.value = '';
+  }
+}
+
 function isValidCricheroesLink(url) {
   return /^https:\/\/chshare\.link\/player\/[A-Za-z0-9_-]+\/?(\?.*)?$/i.test(String(url || '').trim());
 }
@@ -228,6 +240,18 @@ async function handleSubmit(e) {
       showMsg('Payment screenshot is larger than 10MB — please choose a smaller file.', 'error');
       return;
     }
+  }
+
+  const ramseenSonInLaw = document.getElementById('ramseenSonInLaw').value;
+  const fatherInLawFullName = document.getElementById('fatherInLawFullName').value.trim();
+  if (!['Yes', 'No'].includes(ramseenSonInLaw)) {
+    showMsg('Please select whether you are a Ramseen Son-in-Law.', 'error');
+    return;
+  }
+  if (ramseenSonInLaw === 'Yes' && !fatherInLawFullName) {
+    showMsg('Please enter your Father-in-Law full name.', 'error');
+    document.getElementById('fatherInLawFullName').focus();
+    return;
   }
 
   if (!isValidCricheroesLink(form.cricheroesLink.value)) {
@@ -272,6 +296,8 @@ async function handleSubmit(e) {
     skillset: form.skillset.value,
     bowlingArm: form.bowlingArm.value,
     battingStyle: form.battingStyle.value,
+    ramseenSonInLaw,
+    fatherInLawFullName: ramseenSonInLaw === 'Yes' ? fatherInLawFullName : '',
     cricheroesLink: form.cricheroesLink.value,
     jerseyName: form.jerseyName.value,
     jerseyNumber: form.jerseyNumber.value,
@@ -320,6 +346,8 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
+  document.getElementById('ramseenSonInLaw').addEventListener('change', toggleSonInLawField);
+  toggleSonInLawField();
   document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) runOcr(file);
