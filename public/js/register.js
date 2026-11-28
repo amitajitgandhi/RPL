@@ -1,5 +1,6 @@
 let supabaseClient = null;
 let tournamentDate = '2026-12-26';
+let categoryFees = { MENS: 2000, WOMENS: 1000, BOYS: 1000 };
 
 // RPL registration accepts QR payment only. Active QR codes are managed in Admin → QR Codes.
 const QR_ONLY = true;
@@ -12,7 +13,8 @@ async function loadConfig() {
   tournamentDate = cfg.tournamentDate || tournamentDate;
   document.getElementById('metaVenue').textContent = cfg.venue;
   document.getElementById('metaDeadline').textContent = cfg.registrationDeadline;
-  document.getElementById('feeAmount').textContent = '₹' + cfg.fee;
+  categoryFees = cfg.categoryFees || categoryFees;
+  updateRegistrationFee();
   document.getElementById('orgName').textContent = cfg.organizerName;
 
   const waDigits = String(cfg.organizerPhone || '').replace(/\D/g, '');
@@ -204,6 +206,13 @@ function calculateAgeOnDate(dob, referenceDate) {
   return age;
 }
 
+function updateRegistrationFee() {
+  const category = document.getElementById('category')?.value || 'MENS';
+  const fee = categoryFees[category] ?? categoryFees.MENS ?? 2000;
+  const feeElement = document.getElementById('feeAmount');
+  if (feeElement) feeElement.textContent = '₹' + Number(fee).toLocaleString('en-IN');
+}
+
 function validateCategoryAge(showMessage = true) {
   const category = document.getElementById('category').value;
   const dob = document.getElementById('dob').value;
@@ -381,7 +390,10 @@ document.addEventListener('DOMContentLoaded', () => {
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
   document.getElementById('ramseenSonInLaw').addEventListener('change', toggleSonInLawField);
-  document.getElementById('category').addEventListener('change', () => validateCategoryAge(false));
+  document.getElementById('category').addEventListener('change', () => {
+    updateRegistrationFee();
+    validateCategoryAge(false);
+  });
   document.getElementById('dob').addEventListener('change', () => validateCategoryAge(false));
   toggleSonInLawField();
   document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
