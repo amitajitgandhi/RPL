@@ -9,6 +9,7 @@ function isValidCricheroesLink(url) {
   return /^https:\/\/chshare\.link\/player\/[A-Za-z0-9_-]+\/?(\?.*)?$/i.test(String(url || '').trim());
 }
 
+const VALID_CATEGORIES = ['MENS', 'WOMENS', 'BOYS'];
 const VALID_SKILLSET = ['Batsman', 'Bowler', 'All Rounder'];
 const VALID_BOWLING_ARM = ['Left Arm', 'Right Arm'];
 const VALID_BATTING_STYLE = ['Left Handed', 'Right Handed'];
@@ -20,7 +21,7 @@ module.exports = async (req, res) => {
 
   const b = req.body || {};
   const required = [
-    'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
+    'category', 'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
     'photoPath', 'cricheroesLink', 'jerseyName', 'jerseyNumber', 'jerseySize',
     'ramseenSonInLaw',
   ];
@@ -29,6 +30,19 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: `Missing required field(s): ${missing.join(', ')}` });
   }
 
+  const category = String(b.category || '').trim();
+  if (!VALID_CATEGORIES.includes(category)) return res.status(400).json({ error: 'Please select a valid player category.' });
+  const dob = String(b.dob || '').trim();
+  const tournamentDate = config.tournamentDate || '2026-12-26';
+  const birthDate = new Date(dob + 'T00:00:00Z');
+  const referenceDate = new Date(tournamentDate + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || Number.isNaN(birthDate.getTime()) || birthDate > referenceDate) {
+    return res.status(400).json({ error: 'Please enter a valid date of birth.' });
+  }
+  let age = referenceDate.getUTCFullYear() - birthDate.getUTCFullYear();
+  if (referenceDate.getUTCMonth() < birthDate.getUTCMonth() || (referenceDate.getUTCMonth() === birthDate.getUTCMonth() && referenceDate.getUTCDate() < birthDate.getUTCDate())) age--;
+  if (category === 'WOMENS' && age < 10) return res.status(400).json({ error: 'WOMENS category requires players to be at least 10 years old on 26 December 2026.' });
+  if (category === 'BOYS' && (age < 10 || age > 14)) return res.status(400).json({ error: 'BOYS category is for players aged 10 to 14 years on 26 December 2026.' });
   const ramseenSonInLaw = String(b.ramseenSonInLaw || '').trim();
   const fatherInLawFullName = String(b.fatherInLawFullName || '').trim();
   if (!['Yes', 'No'].includes(ramseenSonInLaw)) {
@@ -78,6 +92,7 @@ module.exports = async (req, res) => {
     const { data, error } = await supabase
       .from('rpl_registrations')
       .insert({
+        category,
         full_name: String(b.fullName).trim(),
         mobile_number: String(b.mobileNumber).trim(),
         dob: String(b.dob).trim(),
