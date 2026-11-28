@@ -119,6 +119,9 @@ const CONFIRM_COLUMNS = [
     getValue: (e) => new Date(e.registered_at).getTime() || 0,
     getText: (e) => fmtDate(e.registered_at),
     renderCell: (e) => escapeHtml(fmtDate(e.registered_at)) },
+  { key: 'category', label: 'Category',
+    getValue: (e) => e.category || '', getText: (e) => e.category || '',
+    renderCell: (e) => escapeHtml(e.category) },
   { key: 'full_name', label: 'Name',
     getValue: (e) => (e.full_name || '').toLowerCase(),
     getText: (e) => e.full_name || '',
@@ -385,6 +388,7 @@ function renderTable(entries) {
 
 function openEditModal(entry) {
   document.getElementById('editRegId').value = entry.id;
+  document.getElementById('editCategory').value = entry.category || 'MENS';
   document.getElementById('editFullName').value = entry.full_name || '';
   document.getElementById('editMobileNumber').value = entry.mobile_number || '';
   document.getElementById('editDob').value = entry.dob || '';
@@ -424,6 +428,7 @@ async function handleSaveEdit() {
   const msg = document.getElementById('editRegMsg');
 
   const payload = {
+    category: document.getElementById('editCategory').value,
     fullName: document.getElementById('editFullName').value,
     mobileNumber: document.getElementById('editMobileNumber').value,
     dob: document.getElementById('editDob').value,
@@ -495,6 +500,7 @@ async function loadRegistrations() {
 // columns or filters here never needs an API change.
 const EXPORT_COLUMNS = [
   { key: 'registered_at', label: 'Registered' },
+  { key: 'category', label: 'Category' },
   { key: 'full_name', label: 'Name' },
   { key: 'mobile_number', label: 'Mobile' },
   { key: 'dob', label: 'DOB' },
