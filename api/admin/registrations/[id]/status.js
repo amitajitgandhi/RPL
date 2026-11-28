@@ -2,6 +2,7 @@ const { getSupabase } = require('../../../../lib/supabase');
 const { rejectUnlessAdmin } = require('../../../../lib/auth');
 
 const VALID_STATUSES = ['Pending', 'Confirmed'];
+const VALID_CATEGORIES = ['MENS', 'WOMENS', 'BOYS'];
 const VALID_SKILLSET = ['Batsman', 'Bowler', 'All Rounder'];
 const VALID_BOWLING_ARM = ['Left Arm', 'Right Arm'];
 const VALID_BATTING_STYLE = ['Left Handed', 'Right Handed'];
@@ -10,6 +11,7 @@ const VALID_BATTING_STYLE = ['Left Handed', 'Right Handed'];
 // (e.g. a typo in the name or mobile number) -- maps the request body key to
 // its DB column. Fields in REQUIRED_EDITABLE must not be blanked out.
 const EDITABLE_FIELD_MAP = {
+  category: 'category',
   fullName: 'full_name',
   mobileNumber: 'mobile_number',
   dob: 'dob',
@@ -94,6 +96,9 @@ module.exports = async (req, res) => {
     updates.status = body.status;
   }
 
+  if (body.category !== undefined && !VALID_CATEGORIES.includes(String(body.category).trim())) {
+    return res.status(400).json({ error: 'Category must be MENS, WOMENS, or BOYS.' });
+  }
   if (body.ramseenSonInLaw !== undefined) {
     if (!['Yes', 'No'].includes(String(body.ramseenSonInLaw))) {
       return res.status(400).json({ error: 'Ramseen Son-in-Law must be Yes or No.' });
@@ -111,6 +116,9 @@ module.exports = async (req, res) => {
     const value = String(body[bodyKey]).trim();
     if (!value && REQUIRED_EDITABLE.includes(bodyKey)) {
       return res.status(400).json({ error: `${bodyKey} cannot be empty.` });
+    }
+    if (bodyKey === 'category' && value && !VALID_CATEGORIES.includes(value)) {
+      return res.status(400).json({ error: 'Category must be MENS, WOMENS, or BOYS.' });
     }
     if (bodyKey === 'skillset' && value && !VALID_SKILLSET.includes(value)) {
       return res.status(400).json({ error: `Skillset must be one of: ${VALID_SKILLSET.join(', ')}` });
