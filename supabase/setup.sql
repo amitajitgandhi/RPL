@@ -40,6 +40,10 @@ create table if not exists rpl_registrations (
 -- with the old field set (gender/phone/email/address/tshirt_size/
 -- playing_role/previous_team/emergency contact/upi_ref):
 alter table rpl_registrations add column if not exists category text not null default 'MENS';
+do $ begin
+  alter table rpl_registrations add constraint rpl_registrations_category_check check (category in ('MENS', 'WOMENS', 'BOYS'));
+exception when duplicate_object then null;
+end $;
 alter table rpl_registrations add column if not exists mobile_number text;
 alter table rpl_registrations add column if not exists skillset text;
 alter table rpl_registrations add column if not exists bowling_arm text;
