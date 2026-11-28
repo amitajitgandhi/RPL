@@ -15,6 +15,7 @@ create table if not exists rpl_registrations (
   full_name text not null,
   mobile_number text not null,
   dob date not null,
+  category text not null default 'MENS' check (category in ('MENS', 'WOMENS', 'BOYS')),
   skillset text not null,
   bowling_arm text not null,
   batting_style text not null,
@@ -38,6 +39,7 @@ create table if not exists rpl_registrations (
 -- Migration for anyone who already ran an earlier version of this table
 -- with the old field set (gender/phone/email/address/tshirt_size/
 -- playing_role/previous_team/emergency contact/upi_ref):
+alter table rpl_registrations add column if not exists category text not null default 'MENS';
 alter table rpl_registrations add column if not exists mobile_number text;
 alter table rpl_registrations add column if not exists skillset text;
 alter table rpl_registrations add column if not exists bowling_arm text;
