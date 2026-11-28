@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
         jersey_size: String(b.jerseySize).trim(),
         payment_id: paymentMethod === 'qr' ? String(b.paymentId).trim() : null,
         qr_label: String(b.qrLabel).trim(),
-        fee_paid: config.fee,
+        fee_paid: (config.categoryFees && config.categoryFees[category]) || config.fee,
         screenshot_path: paymentMethod === 'qr' ? String(b.screenshotPath).trim() : null,
         // Whether the payment ID above was auto-detected by OCR (true), left
         // for manual entry (false), or not applicable for a Cash payment
