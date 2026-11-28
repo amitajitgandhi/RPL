@@ -99,6 +99,21 @@ module.exports = async (req, res) => {
   if (body.category !== undefined && !VALID_CATEGORIES.includes(String(body.category).trim())) {
     return res.status(400).json({ error: 'Category must be MENS, WOMENS, or BOYS.' });
   }
+  if (body.category !== undefined || body.dob !== undefined) {
+    const category = String(body.category || '').trim();
+    const dob = String(body.dob || '').trim();
+    if (category && dob && category !== 'MENS') {
+      const birth = new Date(dob + 'T00:00:00Z');
+      const reference = new Date('2026-12-26T00:00:00Z');
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob) || Number.isNaN(birth.getTime()) || birth > reference) {
+        return res.status(400).json({ error: 'Please enter a valid date of birth.' });
+      }
+      let age = reference.getUTCFullYear() - birth.getUTCFullYear();
+      if (reference.getUTCMonth() < birth.getUTCMonth() || (reference.getUTCMonth() === birth.getUTCMonth() && reference.getUTCDate() < birth.getUTCDate())) age--;
+      if (category === 'WOMENS' && age < 10) return res.status(400).json({ error: 'WOMENS category requires players to be at least 10 years old on 26 December 2026.' });
+      if (category === 'BOYS' && (age < 10 || age > 14)) return res.status(400).json({ error: 'BOYS category is for players aged 10 to 14 years on 26 December 2026.' });
+    }
+  }
   if (body.ramseenSonInLaw !== undefined) {
     if (!['Yes', 'No'].includes(String(body.ramseenSonInLaw))) {
       return res.status(400).json({ error: 'Ramseen Son-in-Law must be Yes or No.' });
