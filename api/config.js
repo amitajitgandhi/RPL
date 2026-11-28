@@ -29,6 +29,7 @@ module.exports = async (req, res) => {
     venue: config.venue,
     registrationDeadline: config.registrationDeadline,
     fee: config.fee,
+    categoryFees: config.categoryFees,
     organizerName: config.organizerName,
     organizerPhone: config.organizerPhone,
     supabaseUrl: config.supabaseUrl,
