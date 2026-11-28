@@ -1,4 +1,5 @@
 let supabaseClient = null;
+let tournamentDate = '2026-12-26';
 
 // RPL registration accepts QR payment only. Active QR codes are managed in Admin → QR Codes.
 const QR_ONLY = true;
@@ -8,6 +9,7 @@ async function loadConfig() {
   const cfg = await res.json();
 
   document.getElementById('metaDates').textContent = cfg.eventDates;
+  tournamentDate = cfg.tournamentDate || tournamentDate;
   document.getElementById('metaVenue').textContent = cfg.venue;
   document.getElementById('metaDeadline').textContent = cfg.registrationDeadline;
   document.getElementById('feeAmount').textContent = '₹' + cfg.fee;
@@ -190,6 +192,35 @@ async function uploadToBucket(bucket, file) {
   return path;
 }
 
+function calculateAgeOnDate(dob, referenceDate) {
+  if (!dob || !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
+  const birth = new Date(dob + 'T00:00:00Z');
+  const reference = new Date(referenceDate + 'T00:00:00Z');
+  if (Number.isNaN(birth.getTime()) || Number.isNaN(reference.getTime()) || birth > reference) return null;
+  let age = reference.getUTCFullYear() - birth.getUTCFullYear();
+  const beforeBirthday = reference.getUTCMonth() < birth.getUTCMonth() ||
+    (reference.getUTCMonth() === birth.getUTCMonth() && reference.getUTCDate() < birth.getUTCDate());
+  if (beforeBirthday) age--;
+  return age;
+}
+
+function validateCategoryAge(showMessage = true) {
+  const category = document.getElementById('category').value;
+  const dob = document.getElementById('dob').value;
+  const hint = document.getElementById('categoryAgeHint');
+  if (!category) { hint.textContent = 'Choose a category to see its age eligibility.'; return false; }
+  if (category === 'MENS') { hint.textContent = 'MENS: No age restriction.'; return true; }
+  if (!dob) {
+    hint.textContent = category === 'WOMENS' ? 'WOMENS: 10 years and above as of 26 December 2026.' : 'BOYS: 10 to 14 years as of 26 December 2026.';
+    return true;
+  }
+  const age = calculateAgeOnDate(dob, tournamentDate);
+  const eligible = age !== null && (category === 'WOMENS' ? age >= 10 : age >= 10 && age <= 14);
+  hint.textContent = age === null ? 'Please enter a valid date of birth.' :
+    (eligible ? 'Age on 26 December 2026: ' + age + ' years — eligible.' : 'Age on 26 December 2026: ' + age + ' years — not eligible for ' + category + '.');
+  if (!eligible && showMessage) showMsg(category === 'WOMENS' ? 'WOMENS category requires players to be at least 10 years old on 26 December 2026.' : 'BOYS category is for players aged 10 to 14 years on 26 December 2026.', 'error');
+  return eligible;
+}
 function toggleSonInLawField() {
   const choice = document.getElementById('ramseenSonInLaw');
   const wrapper = document.getElementById('fatherInLawField');
@@ -210,6 +241,8 @@ async function handleSubmit(e) {
   e.preventDefault();
   const form = e.target;
   const btn = document.getElementById('submitBtn');
+
+  if (!validateCategoryAge()) return;
 
   const photoInput = document.getElementById('photoUpload');
   const photoErr = validatePhotoFile(photoInput.files[0]);
@@ -290,6 +323,7 @@ async function handleSubmit(e) {
   btn.textContent = 'Submitting…';
 
   const payload = {
+    category: form.category.value,
     fullName: form.fullName.value,
     mobileNumber: form.mobileNumber.value,
     dob: form.dob.value,
@@ -347,6 +381,8 @@ document.addEventListener('DOMContentLoaded', () => {
   loadMethodTiles();
   document.getElementById('regForm').addEventListener('submit', handleSubmit);
   document.getElementById('ramseenSonInLaw').addEventListener('change', toggleSonInLawField);
+  document.getElementById('category').addEventListener('change', () => validateCategoryAge(false));
+  document.getElementById('dob').addEventListener('change', () => validateCategoryAge(false));
   toggleSonInLawField();
   document.getElementById('paymentScreenshot')?.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
