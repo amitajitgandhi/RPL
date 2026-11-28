@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
     tournamentName: config.tournamentName,
     season: config.season,
     eventDates: config.eventDates,
+    tournamentDate: config.tournamentDate,
     venue: config.venue,
     registrationDeadline: config.registrationDeadline,
     fee: config.fee,
