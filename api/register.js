@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
   const b = req.body || {};
   const required = [
     'category', 'fullName', 'mobileNumber', 'dob', 'skillset', 'bowlingArm', 'battingStyle',
-    'photoPath', 'cricheroesLink', 'jerseyName', 'jerseyNumber', 'jerseySize',
+    'photoPath', 'jerseyName', 'jerseyNumber', 'jerseySize',
     'ramseenSonInLaw',
   ];
   const missing = required.filter((f) => !String(b[f] || '').trim());
@@ -77,7 +77,8 @@ module.exports = async (req, res) => {
   if (!VALID_BATTING_STYLE.includes(b.battingStyle)) {
     return res.status(400).json({ error: 'Please select a valid batting style.' });
   }
-  if (!isValidCricheroesLink(b.cricheroesLink)) {
+  const cricheroesLink = String(b.cricheroesLink || '').trim();
+  if (cricheroesLink && !isValidCricheroesLink(cricheroesLink)) {
     return res.status(400).json({ error: 'Please enter a valid Cric Heroes link, e.g. https://chshare.link/player/nhh1FI' });
   }
   if (b.confirmCorrect !== true) {
@@ -102,7 +103,7 @@ module.exports = async (req, res) => {
         ramseen_son_in_law: ramseenSonInLaw,
         father_in_law_full_name: ramseenSonInLaw === 'Yes' ? fatherInLawFullName : null,
         photo_path: String(b.photoPath).trim(),
-        cricheroes_link: String(b.cricheroesLink).trim(),
+        cricheroes_link: cricheroesLink || null,
         jersey_name: String(b.jerseyName).trim(),
         jersey_number: String(b.jerseyNumber).trim(),
         jersey_size: String(b.jerseySize).trim(),
