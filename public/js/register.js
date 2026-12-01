@@ -296,7 +296,8 @@ async function handleSubmit(e) {
     return;
   }
 
-  if (!isValidCricheroesLink(form.cricheroesLink.value)) {
+  const cricheroesLink = form.cricheroesLink.value.trim();
+  if (cricheroesLink && !isValidCricheroesLink(cricheroesLink)) {
     showMsg('Please enter a valid Cric Heroes link, e.g. https://chshare.link/player/nhh1FI', 'error');
     return;
   }
@@ -341,7 +342,7 @@ async function handleSubmit(e) {
     battingStyle: form.battingStyle.value,
     ramseenSonInLaw,
     fatherInLawFullName: ramseenSonInLaw === 'Yes' ? fatherInLawFullName : '',
-    cricheroesLink: form.cricheroesLink.value,
+    cricheroesLink,
     jerseyName: form.jerseyName.value,
     jerseyNumber: form.jerseyNumber.value,
     jerseySize: form.jerseySize.value,
