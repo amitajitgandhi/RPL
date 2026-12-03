@@ -10,6 +10,26 @@
   <link rel="apple-touch-icon" href="public/apple-touch-icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="public/css/site-theme.css" rel="stylesheet" />
+  <style>
+  .cash-collector-option {
+    position:relative; display:flex; align-items:center; gap:14px; padding:16px;
+    border:1px solid var(--border, rgba(255,255,255,.14)); border-radius:14px;
+    background:var(--surface, rgba(255,255,255,.035)); cursor:pointer;
+    transition:border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .cash-collector-option:hover { border-color:var(--gold, #d5ad55); transform:translateY(-1px); }
+  .cash-collector-option:has(input:checked) { border-color:var(--gold, #d5ad55); background:rgba(213,173,85,.09); }
+  .cash-collector-option input { flex:0 0 auto; margin:0; width:18px; height:18px; accent-color:var(--gold, #d5ad55); }
+  .cash-collector-details { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .cash-collector-name { color:var(--text); font-size:1rem; }
+  .cash-collector-business { color:var(--text); font-weight:500; }
+  .cash-collector-location { color:var(--muted); font-size:.88rem; line-height:1.4; }
+  .cash-collector-phone { color:var(--gold, #d5ad55); font-size:.9rem; font-weight:600; text-decoration:none; width:fit-content; margin-top:3px; }
+  .cash-collector-phone:hover { text-decoration:underline; }
+  .cash-collector-check { margin-left:auto; color:var(--gold, #d5ad55); font-weight:700; opacity:0; }
+  .cash-collector-option:has(input:checked) .cash-collector-check { opacity:1; }
+  @media (max-width:480px) { .cash-collector-option { padding:13px; gap:11px; } }
+</style>
 </head>
 <body>
 
@@ -195,7 +215,7 @@
         <label>Payment Method *</label>
         <div class="qr-gallery" style="grid-template-columns:1fr;">
           <label class="qr-item qr-selectable" style="display:flex; align-items:center; gap:10px; padding:14px;">
-            <input type="radio" name="paymentMethodChoice" value="qr" checked />
+            <input type="radio" name="paymentMethodChoice" value="qr" checked disabled />
             <span>Pay Online (QR Code)</span>
           </label>
           <label class="qr-item qr-selectable" style="display:flex; align-items:center; gap:10px; padding:14px;">
@@ -207,17 +227,35 @@
       <div id="cashOptions" style="display:none; margin-top:16px;">
         <div class="note" style="margin-bottom:10px;">Select the person/location where you will pay the registration fee in cash.</div>
         <div class="qr-gallery" style="grid-template-columns:1fr;">
-          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+          <label class="qr-item qr-selectable cash-collector-option">
             <input type="radio" name="cashCollector" value="Pavan Oswal - Oswal Jewellers, Kasturi Chowk - 09623633888" />
-            <span><strong>Pavan Oswal</strong><br/>Oswal Jewellers, Kasturi Chowk<br/><a href="tel:09623633888">09623633888</a></span>
+            <span class="cash-collector-details">
+              <strong class="cash-collector-name">Pavan Oswal</strong>
+              <span class="cash-collector-business">Oswal Jewellers</span>
+              <span class="cash-collector-location">Kasturi Chowk</span>
+              <a class="cash-collector-phone" href="tel:09623633888">09623633888</a>
+            </span>
+            <span class="cash-collector-check" aria-hidden="true">✓</span>
           </label>
-          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+          <label class="qr-item qr-selectable cash-collector-option">
             <input type="radio" name="cashCollector" value="Hitesh Oswal - M B Graphics, Raviwar Peth - +918600930308" />
-            <span><strong>Hitesh Oswal</strong><br/>M B Graphics, Raviwar Peth<br/><a href="tel:+918600930308">+918600930308</a></span>
+            <span class="cash-collector-details">
+              <strong class="cash-collector-name">Hitesh Oswal</strong>
+              <span class="cash-collector-business">M B Graphics</span>
+              <span class="cash-collector-location">Raviwar Peth</span>
+              <a class="cash-collector-phone" href="tel:+918600930308">+91 86009 30308</a>
+            </span>
+            <span class="cash-collector-check" aria-hidden="true">✓</span>
           </label>
-          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+          <label class="qr-item qr-selectable cash-collector-option">
             <input type="radio" name="cashCollector" value="Hitesh Bhai - Ramdev Medical, Opp Shree Shantinagar Society, Khondwa - +918426946336" />
-            <span><strong>Hitesh Bhai</strong><br/>Ramdev Medical, Opp Shree Shantinagar Society, Khondwa<br/><a href="tel:+918426946336">+918426946336</a></span>
+            <span class="cash-collector-details">
+              <strong class="cash-collector-name">Hitesh Bhai</strong>
+              <span class="cash-collector-business">Ramdev Medical</span>
+              <span class="cash-collector-location">Opp Shree Shantinagar Society, Khondwa</span>
+              <a class="cash-collector-phone" href="tel:+918426946336">+91 84269 46336</a>
+            </span>
+            <span class="cash-collector-check" aria-hidden="true">✓</span>
           </label>
         </div>
       </div>
