@@ -49,21 +49,54 @@ function toggleDigitalFields(show) {
   if (paymentId) paymentId.required = show;
 }
 
-function loadMethodTiles() {
+function syncPaymentMethod(value) {
+  selectedPaymentMethod = value;
+  selectedPaymentLabel = '';
+  selectedCashCollector = '';
+  const isCash = value === 'cash';
+  document.querySelectorAll('input[name="cashCollector"]').forEach((r) => {
+    r.checked = false;
+    r.required = isCash;
+  });
+  document.querySelectorAll('input[name="qrChoice"]').forEach((r) => { r.required = !isCash; });
   const qrSection = document.getElementById('onlineQrSection');
   const cashOptions = document.getElementById('cashOptions');
+  if (qrSection) qrSection.style.display = isCash ? 'none' : '';
+  if (cashOptions) cashOptions.style.display = isCash ? '' : 'none';
+  toggleDigitalFields(false);
+}
+
+function setQrPaymentAvailability(available) {
+  const qrRadio = document.querySelector('input[name="paymentMethodChoice"][value="qr"]');
+  const qrLabel = qrRadio?.closest('label');
+  if (qrRadio) qrRadio.disabled = !available;
+  if (qrLabel) {
+    qrLabel.style.opacity = available ? '1' : '.45';
+    qrLabel.style.cursor = available ? 'pointer' : 'not-allowed';
+    qrLabel.setAttribute('aria-disabled', String(!available));
+    const text = qrLabel.querySelector('span');
+    if (text) text.textContent = available ? 'Pay Online (QR Code)' : 'Pay Online (QR Code) — currently unavailable';
+  }
+
+  if (!available) {
+    const cashRadio = document.querySelector('input[name="paymentMethodChoice"][value="cash"]');
+    if (cashRadio) cashRadio.checked = true;
+    syncPaymentMethod('cash');
+  } else {
+    const selected = document.querySelector('input[name="paymentMethodChoice"]:checked');
+    if (!selected || selected.value === 'qr') {
+      const qrChoice = document.querySelector('input[name="paymentMethodChoice"][value="qr"]');
+      if (qrChoice) qrChoice.checked = true;
+      syncPaymentMethod('qr');
+    }
+  }
+}
+
+function loadMethodTiles() {
   document.querySelectorAll('input[name="paymentMethodChoice"]').forEach((radio) => {
     radio.addEventListener('change', () => {
-      selectedPaymentMethod = radio.value;
-      selectedPaymentLabel = '';
-      selectedCashCollector = '';
-      document.querySelectorAll('input[name="cashCollector"]').forEach((r) => { r.checked = false; r.required = radio.value === 'cash'; });
-      document.querySelectorAll('input[name="qrChoice"]').forEach((r) => { r.required = radio.value === 'qr'; });
-      const isCash = radio.value === 'cash';
-      if (qrSection) qrSection.style.display = isCash ? 'none' : '';
-      if (cashOptions) cashOptions.style.display = isCash ? '' : 'none';
-      toggleDigitalFields(false);
-      if (!isCash && !qrCodesLoaded) { qrCodesLoaded = true; loadQrCodes(); }
+      if (radio.value === 'qr' && radio.disabled) return;
+      syncPaymentMethod(radio.value);
     });
   });
   document.querySelectorAll('input[name="cashCollector"]').forEach((radio) => {
@@ -80,8 +113,7 @@ async function loadQrCodes() {
 
     if (!codes.length) {
       holder.innerHTML = '<div class="qr-loading">No active QR codes are available right now. Please contact the organizers before submitting your registration.</div>';
-      selectedPaymentMethod = null;
-      toggleDigitalFields(false);
+      setQrPaymentAvailability(false);
       return;
     }
 
@@ -97,6 +129,8 @@ async function loadQrCodes() {
       )
       .join('');
 
+    setQrPaymentAvailability(true);
+
     holder.querySelectorAll('input[name="qrChoice"]').forEach((radio) => {
       radio.addEventListener('change', () => {
         selectedPaymentMethod = 'qr';
@@ -105,7 +139,8 @@ async function loadQrCodes() {
       });
     });
   } catch (err) {
-    holder.innerHTML = '<div class="qr-loading">Could not load QR codes — please refresh.</div>';
+    holder.innerHTML = '<div class="qr-loading">Could not load QR codes — please contact the organizers or choose cash payment.</div>';
+    setQrPaymentAvailability(false);
   }
 }
 
