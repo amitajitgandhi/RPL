@@ -52,18 +52,22 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Father-in-Law full name is required for Ramseen Son-in-Law registrations.' });
   }
 
-  // RPL registration accepts QR payment only; reject cash submissions even
-  // if a client bypasses the public form UI.
   const paymentMethod = String(b.paymentMethod || '').trim();
-  if (paymentMethod !== 'qr') {
-    return res.status(400).json({ error: 'Please pay using one of the active QR codes and select the QR code you paid to.' });
+  if (!['qr', 'cash'].includes(paymentMethod)) {
+    return res.status(400).json({ error: 'Please select a valid payment method.' });
   }
-  if (!String(b.qrLabel || '').trim()) {
-    return res.status(400).json({ error: 'Please select the QR code you paid to.' });
-  }
-  const qrRequired = ['paymentId', 'screenshotPath'].filter((f) => !String(b[f] || '').trim());
-  if (qrRequired.length) {
-    return res.status(400).json({ error: `Missing required field(s): ${qrRequired.join(', ')}` });
+  if (paymentMethod === 'cash') {
+    const collector = String(b.qrLabel || '');
+    const allowedCollectors = [
+      'Cash - Pavan Oswal - Oswal Jewellers, Kasturi Chowk - 09623633888',
+      'Cash - Hitesh Oswal - M B Graphics, Raviwar Peth - +918600930308',
+      'Cash - Hitesh Bhai - Ramdev Medical, Opp Shree Shantinagar Society, Khondwa - +918426946336',
+    ];
+    if (!allowedCollectors.includes(collector)) return res.status(400).json({ error: 'Please select a valid cash collection point.' });
+  } else {
+    if (!String(b.qrLabel || '').trim()) return res.status(400).json({ error: 'Please select the QR code you paid to.' });
+    const qrRequired = ['paymentId', 'screenshotPath'].filter((f) => !String(b[f] || '').trim());
+    if (qrRequired.length) return res.status(400).json({ error: `Missing required field(s): ${qrRequired.join(', ')}` });
   }
   if (!isValidMobile(b.mobileNumber)) {
     return res.status(400).json({ error: 'Please enter a valid mobile number.' });
