@@ -58,6 +58,7 @@ function loadMethodTiles() {
       selectedPaymentLabel = '';
       selectedCashCollector = '';
       document.querySelectorAll('input[name="cashCollector"]').forEach((r) => { r.checked = false; r.required = radio.value === 'cash'; });
+      document.querySelectorAll('input[name="qrChoice"]').forEach((r) => { r.required = radio.value === 'qr'; });
       const isCash = radio.value === 'cash';
       if (qrSection) qrSection.style.display = isCash ? 'none' : '';
       if (cashOptions) cashOptions.style.display = isCash ? '' : 'none';
