@@ -191,6 +191,37 @@
         </div>
       </div>
 
+      <div class="field">
+        <label>Payment Method *</label>
+        <div class="qr-gallery" style="grid-template-columns:1fr;">
+          <label class="qr-item qr-selectable" style="display:flex; align-items:center; gap:10px; padding:14px;">
+            <input type="radio" name="paymentMethodChoice" value="qr" checked />
+            <span>Pay Online (QR Code)</span>
+          </label>
+          <label class="qr-item qr-selectable" style="display:flex; align-items:center; gap:10px; padding:14px;">
+            <input type="radio" name="paymentMethodChoice" value="cash" />
+            <span>Pay by Cash</span>
+          </label>
+        </div>
+      </div>
+      <div id="cashOptions" style="display:none; margin-top:16px;">
+        <div class="note" style="margin-bottom:10px;">Select the person/location where you will pay the registration fee in cash.</div>
+        <div class="qr-gallery" style="grid-template-columns:1fr;">
+          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+            <input type="radio" name="cashCollector" value="Pavan Oswal - Oswal Jewellers, Kasturi Chowk - 09623633888" />
+            <span><strong>Pavan Oswal</strong><br/>Oswal Jewellers, Kasturi Chowk<br/><a href="tel:09623633888">09623633888</a></span>
+          </label>
+          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+            <input type="radio" name="cashCollector" value="Hitesh Oswal - M B Graphics, Raviwar Peth - +918600930308" />
+            <span><strong>Hitesh Oswal</strong><br/>M B Graphics, Raviwar Peth<br/><a href="tel:+918600930308">+918600930308</a></span>
+          </label>
+          <label class="qr-item qr-selectable" style="display:flex; align-items:flex-start; gap:10px; padding:14px;">
+            <input type="radio" name="cashCollector" value="Hitesh Bhai - Ramdev Medical, Opp Shree Shantinagar Society, Khondwa - +918426946336" />
+            <span><strong>Hitesh Bhai</strong><br/>Ramdev Medical, Opp Shree Shantinagar Society, Khondwa<br/><a href="tel:+918426946336">+918426946336</a></span>
+          </label>
+        </div>
+      </div>
+
       <div id="onlineQrSection" style="margin-top:16px;">
         <div style="margin-bottom:10px; color:var(--muted); font-size:.9rem;">
           Scan one of the active QR codes below to pay the registration fee. Then select the QR code you paid to and upload your payment screenshot.
