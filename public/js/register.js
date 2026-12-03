@@ -36,6 +36,7 @@ async function loadConfig() {
 // the admin dashboard can identify which account received the payment.
 let selectedPaymentMethod = 'qr';
 let selectedPaymentLabel = '';
+let selectedCashCollector = '';
 let qrCodesLoaded = false;
 let paymentIdAutoDetected = null;
 
@@ -49,15 +50,25 @@ function toggleDigitalFields(show) {
 }
 
 function loadMethodTiles() {
-  // No cash or payment-method selector on the RPL registration page.
-  const methodGallery = document.getElementById('methodGallery');
-  if (methodGallery) methodGallery.style.display = 'none';
   const qrSection = document.getElementById('onlineQrSection');
-  if (qrSection) qrSection.style.display = '';
-  if (!qrCodesLoaded) {
-    qrCodesLoaded = true;
-    loadQrCodes();
-  }
+  const cashOptions = document.getElementById('cashOptions');
+  document.querySelectorAll('input[name="paymentMethodChoice"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      selectedPaymentMethod = radio.value;
+      selectedPaymentLabel = '';
+      selectedCashCollector = '';
+      document.querySelectorAll('input[name="cashCollector"]').forEach((r) => { r.checked = false; r.required = radio.value === 'cash'; });
+      const isCash = radio.value === 'cash';
+      if (qrSection) qrSection.style.display = isCash ? 'none' : '';
+      if (cashOptions) cashOptions.style.display = isCash ? '' : 'none';
+      toggleDigitalFields(false);
+      if (!isCash && !qrCodesLoaded) { qrCodesLoaded = true; loadQrCodes(); }
+    });
+  });
+  document.querySelectorAll('input[name="cashCollector"]').forEach((radio) => {
+    radio.addEventListener('change', () => { selectedCashCollector = radio.value; });
+  });
+  if (!qrCodesLoaded) { qrCodesLoaded = true; loadQrCodes(); }
 }
 
 async function loadQrCodes() {
@@ -261,7 +272,11 @@ async function handleSubmit(e) {
     return;
   }
 
-  if (selectedPaymentMethod !== 'qr' || !selectedPaymentLabel) {
+  if (selectedPaymentMethod === 'cash' && !selectedCashCollector) {
+    showMsg('Please select where you will pay the cash registration fee.', 'error');
+    return;
+  }
+  if (selectedPaymentMethod === 'qr' && !selectedPaymentLabel) {
     showMsg('Please select the QR code you paid to.', 'error');
     return;
   }
@@ -348,7 +363,7 @@ async function handleSubmit(e) {
     jerseySize: form.jerseySize.value,
     paymentId: paymentIdValue,
     paymentMethod: selectedPaymentMethod,
-    qrLabel: selectedPaymentLabel,
+    qrLabel: selectedPaymentMethod === 'cash' ? 'Cash - ' + selectedCashCollector : selectedPaymentLabel,
     paymentIdAutoDetected,
     confirmCorrect: document.getElementById('confirmCorrect').checked,
     agreeTC: document.getElementById('agreeTC').checked,
@@ -375,6 +390,13 @@ async function handleSubmit(e) {
     const successPrefix = 'Registration submitted! Your reference ID is ' + result.id + '. ' + followUp + ' Once your payment is verified, you will appear in the confirmed players list at';
     showSuccessMsg(successPrefix, 'https://ramseen-premier-league.vercel.app/players', 'ramseen-premier-league.vercel.app/players');
     form.reset();
+    selectedPaymentMethod = 'qr';
+    selectedPaymentLabel = '';
+    selectedCashCollector = '';
+    document.getElementById('cashOptions').style.display = 'none';
+    document.getElementById('onlineQrSection').style.display = '';
+    document.querySelectorAll('input[name="cashCollector"]').forEach((r) => { r.checked = false; r.required = false; });
+    toggleDigitalFields(false);
     setOcrStatus('', '');
     setPhotoStatus('', '');
     btn.textContent = 'Submitted ✓';
