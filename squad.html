@@ -86,6 +86,7 @@
       <input class="squad-search" id="squadSearch" type="search" placeholder="Search team, owner or player name…" aria-label="Search teams and players" />
       <button class="squad-action" id="expandAll" type="button">Expand all</button>
       <button class="squad-action" id="collapseAll" type="button">Collapse all</button>
+      <button class="squad-action" id="exportCsv" type="button">↓ Export CSV</button>
     </div>
     <div id="squadList">
 <article class="squad-card fade-in" data-team="oswal smashers" data-owner="mukesh oswal">
@@ -238,6 +239,37 @@
   });
   document.getElementById("expandAll").addEventListener("click",()=>toggles.forEach(t=>{if(!t.closest(".squad-card").hidden)t.checked=true;}));
   document.getElementById("collapseAll").addEventListener("click",()=>toggles.forEach(t=>t.checked=false));
+
+  document.getElementById("exportCsv").addEventListener("click",()=>{
+    const headers=["Team Name","Owner","Player Name","Mobile","Jersey Number","Jersey Name","Jersey Size"];
+    const rows=[headers];
+    cards.forEach(card=>{
+      const team=card.querySelector(".team-heading strong")?.textContent.trim()||"";
+      const owner=(card.querySelector(".team-heading small")?.textContent||"").replace(/^Owner:\\s*/i,"").trim();
+      card.querySelectorAll(".squad-table tbody tr").forEach(tr=>{
+        const cells=tr.querySelectorAll("td");
+        rows.push([
+          team,
+          owner,
+          cells[1]?.textContent.trim()||"",
+          cells[2]?.textContent.trim()||"",
+          cells[3]?.textContent.trim()||"",
+          cells[4]?.textContent.trim()||"",
+          cells[5]?.textContent.trim()||""
+        ]);
+      });
+    });
+    const csv="\\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="RPL-Season-8-Squads.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
 })();
 </script>
 </body>
