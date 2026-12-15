@@ -86,7 +86,7 @@
       <input class="squad-search" id="squadSearch" type="search" placeholder="Search team, owner or player name…" aria-label="Search teams and players" />
       <button class="squad-action" id="expandAll" type="button">Expand all</button>
       <button class="squad-action" id="collapseAll" type="button">Collapse all</button>
-      <button class="squad-action" id="exportCsv" type="button">↓ Export CSV</button>
+      <button class="squad-action" id="exportExcel" type="button">↓ Export Excel</button>
     </div>
     <div id="squadList">
 <article class="squad-card fade-in" data-team="oswal smashers" data-owner="mukesh oswal">
@@ -220,6 +220,7 @@
   </div>
 </main>
 <footer><p>Official Team Squads &nbsp;•&nbsp; &copy; RPL Committee</p><p>Designed with ❤️ by <span class="pill pill-gold">Amit Gandhi</span></p></footer>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (() => {
   const search=document.getElementById("squadSearch");
@@ -240,9 +241,12 @@
   document.getElementById("expandAll").addEventListener("click",()=>toggles.forEach(t=>{if(!t.closest(".squad-card").hidden)t.checked=true;}));
   document.getElementById("collapseAll").addEventListener("click",()=>toggles.forEach(t=>t.checked=false));
 
-  document.getElementById("exportCsv").addEventListener("click",()=>{
-    const headers=["Team Name","Owner","Player Name","Mobile","Jersey Number","Jersey Name","Jersey Size"];
-    const rows=[headers];
+  document.getElementById("exportExcel").addEventListener("click",()=>{
+    if(!window.XLSX){
+      alert("Excel export library could not be loaded. Please check your internet connection and try again.");
+      return;
+    }
+    const rows=[["Team Name","Owner","Player Name","Mobile","Jersey Number","Jersey Name","Jersey Size"]];
     cards.forEach(card=>{
       const team=card.querySelector(".team-heading strong")?.textContent.trim()||"";
       const owner=(card.querySelector(".team-heading small")?.textContent||"").replace(/^Owner:\\s*/i,"").trim();
@@ -259,17 +263,23 @@
         ]);
       });
     });
-    const csv="\\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
-    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
-    link.href=url;
-    link.download="RPL-Season-8-Squads.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  });
+
+    const worksheet=XLSX.utils.aoa_to_sheet(rows);
+    worksheet["!cols"]=[
+      {wch:24},{wch:22},{wch:34},{wch:16},{wch:16},{wch:18},{wch:16}
+    ];
+    // Keep phone numbers and jersey numbers as text so leading zeroes are preserved.
+    for(let row=2;row<=rows.length;row++){
+      ["D","E"].forEach(col=>{
+        const cell=worksheet[col+row];
+        if(cell){cell.t="s";cell.v=String(cell.v);}
+      });
+    }
+    worksheet["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:6}})};
+    const workbook=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook,worksheet,"Team Squads");
+    XLSX.writeFile(workbook,"RPL-Season-8-Squads.xlsx");
+  });;
 })();
 </script>
 </body>
