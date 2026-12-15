@@ -249,7 +249,7 @@
     const rows=[["Team Name","Owner","Player Name","Mobile","Jersey Number","Jersey Name","Jersey Size"]];
     cards.forEach(card=>{
       const team=card.querySelector(".team-heading strong")?.textContent.trim()||"";
-      const owner=(card.querySelector(".team-heading small")?.textContent||"").replace(/^Owner:\\s*/i,"").trim();
+      const owner=(card.querySelector(".team-heading small")?.textContent||"").replace(/^Owner:\s*/i,"").trim();
       card.querySelectorAll(".squad-table tbody tr").forEach(tr=>{
         const cells=tr.querySelectorAll("td");
         rows.push([
@@ -279,7 +279,7 @@
     const workbook=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook,worksheet,"Team Squads");
     XLSX.writeFile(workbook,"RPL-Season-8-Squads.xlsx");
-  });;
+  });
 })();
 </script>
 </body>
