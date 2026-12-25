@@ -574,6 +574,28 @@
     .d3 { animation-delay:.24s; }
     .d4 { animation-delay:.32s; }
   </style>
+<style>
+  .rules-dev-overlay {
+    position:fixed; inset:0; z-index:99999; display:flex; align-items:center;
+    justify-content:center; padding:22px; background:rgba(3,8,18,.82);
+    backdrop-filter:blur(7px);
+  }
+  .rules-dev-dialog {
+    width:min(440px,100%); padding:30px 24px 24px; text-align:center;
+    background:linear-gradient(160deg,#17243a,#0f1728);
+    border:1px solid rgba(245,197,24,.4); border-radius:18px;
+    box-shadow:0 24px 80px rgba(0,0,0,.55);
+  }
+  .rules-dev-icon { font-size:2.2rem; margin-bottom:14px; }
+  .rules-dev-dialog h2 { color:var(--gold); font:700 1.35rem var(--font-ui); margin-bottom:12px; }
+  .rules-dev-dialog p { color:var(--text); font:400 .96rem/1.6 var(--font-body); margin-bottom:20px; }
+  .rules-dev-dialog button {
+    min-width:130px; border:0; border-radius:30px; padding:11px 28px;
+    background:linear-gradient(135deg,var(--gold),#d49a0b); color:#111;
+    font:700 .9rem var(--font-ui); cursor:pointer;
+  }
+  .rules-dev-dialog button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+</style>
 </head>
 <body>
 
@@ -1001,6 +1023,30 @@
     el.style.transition = 'opacity .5s ease, transform .5s ease';
     io.observe(el);
   });
+</script>
+
+
+<div class="rules-dev-overlay" id="rulesDevOverlay" role="dialog" aria-modal="true" aria-labelledby="rulesDevTitle" aria-describedby="rulesDevMessage" hidden>
+  <div class="rules-dev-dialog">
+    <div class="rules-dev-icon" aria-hidden="true">🏏</div>
+    <h2 id="rulesDevTitle">Rules Page Under Development</h2>
+    <p id="rulesDevMessage">We’re currently updating this section. For further information or assistance, please contact the RPL Committee.</p>
+    <button type="button" id="rulesDevOk">OK</button>
+  </div>
+</div>
+<script>
+  (function () {
+    if (window.location.pathname.replace(/\/$/, '') !== '/rules') return;
+    const overlay = document.getElementById('rulesDevOverlay');
+    const ok = document.getElementById('rulesDevOk');
+    if (!overlay || !ok) return;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    ok.focus();
+    ok.addEventListener('click', function () {
+      window.location.href = '/squad';
+    });
+  })();
 </script>
 
 </body>
