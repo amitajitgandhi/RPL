@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>RPL SEASON 8 SCHEDULE</title>
+  <title>RPL 2026 | Season 08 Match Schedule</title>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="public/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="public/favicon-16x16.png" />
@@ -447,7 +447,42 @@
     .fade-in { animation: fadeUp .55s ease both; }
     .d1 { animation-delay:.08s; } .d2 { animation-delay:.16s; }
     .d3 { animation-delay:.24s; } .d4 { animation-delay:.32s; }
-  </style>
+  
+    .hero { padding-top: 18px; padding-bottom: 20px; background: #09152c; }
+    .hero-title { color: var(--gold); -webkit-text-fill-color: var(--gold); font-family: var(--font-ui); font-weight:800; letter-spacing:1px; font-size:clamp(2rem,7vw,2.8rem); }
+    .hero-divider { width: min(740px,90%); height:3px; background:#d9468b; margin-top:18px; }
+    .schedule-container { max-width:790px; padding-top:0; }
+    .schedule-day { margin:0 0 18px; border:1px solid #36516f; border-radius:16px; overflow:hidden; background:#102344; }
+    .schedule-heading { text-align:center; padding:10px 12px 7px; background:#1c3b62; }
+    .schedule-heading h2 { color:#f6c34b; font:700 clamp(1rem,4vw,1.35rem) var(--font-ui); letter-spacing:.4px; }
+    .schedule-heading p { color:#fff; font:700 .78rem var(--font-ui); margin-top:2px; }
+    .schedule-day .match-table { padding:0 12px; }
+    .schedule-day .match-table th { color:#d9468b; padding:10px 8px; }
+    .schedule-day .match-table td { padding:13px 8px; font-weight:700; }
+    .schedule-day .match-table tbody tr:nth-child(odd) { background:rgba(38,69,111,.42); }
+    .schedule-day .match-table tbody tr:last-child { border-bottom:0; }
+    .schedule-day .match-table td:first-child { width:32%; }
+    .time-pill { background:transparent; border:0; color:#b9cbe1; padding:0; font-size:.72rem; }
+    .schedule-day .td-fixture { text-align:left; color:#f8fafc; }
+    .schedule-day .td-fixture strong { font-weight:700; }
+    .vs-sep { color:#fff; font-weight:800; margin:0 9px; }
+    .team-directory { padding:0 8px 20px; }
+    .team-directory h3 { text-align:center; color:#f6c34b; font:700 1rem var(--font-ui); margin:8px 0 14px; }
+    .team-directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 12px; }
+    .team-directory-grid span { font:600 .72rem var(--font-ui); color:#f1f5f9; }
+    .team-directory-grid b { margin-right:5px; }
+    footer { border:0; padding:18px 12px; font-size:.7rem; font-weight:700; }
+    @media(max-width:520px) {
+      .schedule-container { padding-left:12px; padding-right:12px; }
+      .schedule-day .match-table td { padding:12px 7px; }
+      .schedule-day .match-table td:first-child { width:38%; }
+      .time-pill { font-size:.65rem; }
+      .schedule-day .td-fixture { font-size:.76rem; }
+      .vs-sep { margin:0 5px; }
+      .team-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 8px; }
+      .team-directory-grid span { font-size:.66rem; }
+    }
+</style>
 </head>
 <body>
 
@@ -467,271 +502,54 @@
 <!-- ══ HERO ═════════════════════════════════════════ -->
 <header class="hero">
   <div class="pitch-lines"></div>
-  <div class="hero-logo-wrap fade-in">
-    <img src="public/RPL_Logo.png" alt="RPL Logo" />
-  </div>
-  <div class="badge fade-in d1">📅 Official Schedule</div>
-  <h1 class="hero-title fade-in d2">RAMSEEN PREMIER LEAGUE</h1>
-  <p class="hero-sub fade-in d3" style="margin-top:2px; opacity:.75;">Season 8</p>
-  <p class="hero-sub fade-in d3" style="margin-top:6px;">16 Teams &nbsp;•&nbsp; 33 Matches &nbsp;•&nbsp; 2 Days</p>
+  <h1 class="hero-title fade-in d2">RPL 2026</h1>
+  <h2 style="position:relative;z-index:2;color:#fff;font-family:var(--font-ui);font-size:clamp(1.1rem,4vw,1.5rem);margin-top:8px;">RAMSEEN PREMIUM LEAGUE</h2>
+  <p class="hero-sub fade-in d3" style="margin-top:10px;">SEASON 08 &nbsp;•&nbsp; MATCH SCHEDULE</p>
   <div class="hero-divider fade-in d4"></div>
 </header>
-<div class="title-sponsor-bar">
-  <span class="title-sponsor-label">Title Sponsor</span>
-  <span class="title-sponsor-names">
-    <span>Oswal Jewellers</span>
-    <span class="title-sponsor-divider">|</span>
-    <span>Kuldevee Developers</span>
-  </span>
-</div>
-
-
-<!-- ══ CONTAINER ════════════════════════════════════ -->
-<div class="container">
-
-  <!-- ── DAY 1 ──────────────────────────────────── -->
-  <div class="day-block fade-in d1">
-    <input type="checkbox" id="day1" class="day-toggle" />
-    <label for="day1" class="day-header">
-      <div class="day-icon">📅</div>
-      <div class="day-title-wrap">
-        <div class="day-title">Day 1 — Saturday</div>
-        <div class="day-subtitle">26 Dec</div>
-      </div>
-      <span class="day-badge">17 Matches</span>
-      <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-    </label>
-    <div class="day-body">
-      <div class="day-body-inner">
-        <table class="match-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Time</th>
-              <th>Fixture</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="td-num">1</td>
-              <td class="td-time"><span class="time-pill">7:00 AM</span></td>
-              <td class="td-fixture"><span class="team-tag">A1</span><span class="vs-sep">vs</span><span class="team-tag">A2</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">2</td>
-              <td class="td-time"><span class="time-pill">8:00 AM</span></td>
-              <td class="td-fixture"><span class="team-tag">A3</span><span class="vs-sep">vs</span><span class="team-tag">A4</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">3</td>
-              <td class="td-time"><span class="time-pill">9:00 AM</span></td>
-              <td class="td-fixture"><span class="team-tag">A5</span><span class="vs-sep">vs</span><span class="team-tag">A6</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">4</td>
-              <td class="td-time"><span class="time-pill">10:00 AM</span></td>
-              <td class="td-fixture"><span class="team-tag">A7</span><span class="vs-sep">vs</span><span class="team-tag">A8</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">5</td>
-              <td class="td-time"><span class="time-pill">11:00 AM</span></td>
-              <td class="td-fixture"><span class="team-tag">A9</span><span class="vs-sep">vs</span><span class="team-tag">A10</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">6</td>
-              <td class="td-time"><span class="time-pill">12:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A11</span><span class="vs-sep">vs</span><span class="team-tag">A12</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">7</td>
-              <td class="td-time"><span class="time-pill">1:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A13</span><span class="vs-sep">vs</span><span class="team-tag">A14</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">8</td>
-              <td class="td-time"><span class="time-pill">2:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A15</span><span class="vs-sep">vs</span><span class="team-tag">A16</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">9</td>
-              <td class="td-time"><span class="time-pill">3:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A1</span><span class="vs-sep">vs</span><span class="team-tag">A9</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">10</td>
-              <td class="td-time"><span class="time-pill">4:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A3</span><span class="vs-sep">vs</span><span class="team-tag">A11</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">11</td>
-              <td class="td-time"><span class="time-pill">5:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A5</span><span class="vs-sep">vs</span><span class="team-tag">A13</span></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- Opening Ceremony -->
-        <div class="ceremony-row">
-          <div class="ceremony-icon"></div>
-          <div class="ceremony-text">Opening Ceremony : 6:00 PM</div>
-        </div>
-
-        <table class="match-table" style="margin-top:4px">
-          <tbody>
-            <tr>
-              <td class="td-num">12</td>
-              <td class="td-time"><span class="time-pill">7:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A2</span><span class="vs-sep">vs</span><span class="team-tag">A10</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">13</td>
-              <td class="td-time"><span class="time-pill">8:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A4</span><span class="vs-sep">vs</span><span class="team-tag">A12</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">14</td>
-              <td class="td-time"><span class="time-pill">9:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A6</span><span class="vs-sep">vs</span><span class="team-tag">A14</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">15</td>
-              <td class="td-time"><span class="time-pill">10:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A7</span><span class="vs-sep">vs</span><span class="team-tag">A15</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">16</td>
-              <td class="td-time"><span class="time-pill">11:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A8</span><span class="vs-sep">vs</span><span class="team-tag">A16</span></td>
-            </tr>
-                      <tr>
-              <td class="td-num">17</td>
-              <td class="td-time"><span class="time-pill">6:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A1</span><span class="vs-sep">vs</span><span class="team-tag">A10</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+<!-- ══ MATCH SCHEDULE ═══════════════════════════════ -->
+<div class="container schedule-container">
+  <section class="schedule-day">
+    <div class="schedule-heading"><h2>SATURDAY • 26 DECEMBER 2026</h2><p>LEAGUE MATCHES</p></div>
+    <table class="match-table"><thead><tr><th>TIME</th><th>MATCH</th></tr></thead><tbody><tr><td class="td-time"><span class="time-pill">7:00 AM - 8:00 AM</span></td><td class="td-fixture"><strong>Oswal Smashers</strong><span class="vs-sep">VS</span><strong>LS Warriors</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">8:00 AM - 9:00 AM</span></td><td class="td-fixture"><strong>Jirawala Warriors</strong><span class="vs-sep">VS</span><strong>LP Titans</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">9:00 AM - 10:00 AM</span></td><td class="td-fixture"><strong>Rathod Tigers</strong><span class="vs-sep">VS</span><strong>Parshwi Superstars</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">10:00 AM - 11:00 AM</span></td><td class="td-fixture"><strong>Copperto SuperKings</strong><span class="vs-sep">VS</span><strong>MB Graphics Royals</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">11:00 AM - 12:00 PM</span></td><td class="td-fixture"><strong>Jirawala Warriors</strong><span class="vs-sep">VS</span><strong>Espro XI</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">12:00 PM - 1:00 PM</span></td><td class="td-fixture"><strong>LP Titans</strong><span class="vs-sep">VS</span><strong>Rathod Tigers</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">1:00 PM - 2:00 PM</span></td><td class="td-fixture"><strong>Parshwi Superstars</strong><span class="vs-sep">VS</span><strong>Copperto SuperKings</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">2:00 PM - 3:00 PM</span></td><td class="td-fixture"><strong>MB Graphics Royals</strong><span class="vs-sep">VS</span><strong>Espro XI</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">3:00 PM - 4:00 PM</span></td><td class="td-fixture"><strong>Oswal Smashers</strong><span class="vs-sep">VS</span><strong>Jirawala Warriors</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">4:00 PM - 5:00 PM</span></td><td class="td-fixture"><strong>LS Warriors</strong><span class="vs-sep">VS</span><strong>Rathod Tigers</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">5:00 PM - 6:00 PM</span></td><td class="td-fixture"><strong>Parshwi Superstars</strong><span class="vs-sep">VS</span><strong>MB Graphics Royals</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">6:00 PM - 7:00 PM</span></td><td class="td-fixture"><strong>Copperto SuperKings</strong><span class="vs-sep">VS</span><strong>Espro XI</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">7:00 PM - 8:00 PM</span></td><td class="td-fixture"><strong>Oswal Smashers</strong><span class="vs-sep">VS</span><strong>LP Titans</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">8:00 PM - 9:00 PM</span></td><td class="td-fixture"><strong>LS Warriors</strong><span class="vs-sep">VS</span><strong>MB Graphics Royals</strong></td></tr></tbody></table>
+  </section>
+  <section class="schedule-day">
+    <div class="schedule-heading"><h2>SUNDAY • 27 DECEMBER 2026</h2><p>LEAGUE MATCHES • QUALIFIERS • FINALS</p></div>
+    <table class="match-table"><thead><tr><th>TIME</th><th>MATCH</th></tr></thead><tbody><tr><td class="td-time"><span class="time-pill">8:00 AM - 9:00 AM</span></td><td class="td-fixture"><strong>Oswal Smashers</strong><span class="vs-sep">VS</span><strong>Rathod Tigers</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">9:00 AM - 10:00 AM</span></td><td class="td-fixture"><strong>LS Warriors</strong><span class="vs-sep">VS</span><strong>Parshwi Superstars</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">10:00 AM - 11:00 AM</span></td><td class="td-fixture"><strong>Jirawala Warriors</strong><span class="vs-sep">VS</span><strong>Copperto SuperKings</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">11:00 AM - 12:00 PM</span></td><td class="td-fixture"><strong>LP Titans</strong><span class="vs-sep">VS</span><strong>Espro XI</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">12:00 PM - 1:00 PM</span></td><td class="td-fixture"><strong>T3</strong><span class="vs-sep">VS</span><strong>T6 (QF1)</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">1:00 PM - 2:00 PM</span></td><td class="td-fixture"><strong>T4</strong><span class="vs-sep">VS</span><strong>T5 (QF2)</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">2:30 PM - 3:30 PM</span></td><td class="td-fixture"><strong>T1</strong><span class="vs-sep">VS</span><strong>Q1</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">3:30 PM - 4:30 PM</span></td><td class="td-fixture"><strong>T2</strong><span class="vs-sep">VS</span><strong>Q2</strong></td></tr>
+<tr><td class="td-time"><span class="time-pill">6:00 PM - 7:30 PM</span></td><td class="td-fixture"><strong>GRAND FINALE</strong></td></tr></tbody></table>
+  </section>
+  <section class="team-directory">
+    <h3>TEAM DIRECTORY</h3>
+    <div class="team-directory-grid">
+      <span><b>A1</b> Oswal Smashers</span><span><b>A2</b> LS Warriors</span><span><b>A3</b> Jirawala Warriors</span>
+      <span><b>A4</b> LP Titans</span><span><b>A5</b> Rathod Tigers</span><span><b>A6</b> Parshwi Superstars</span>
+      <span><b>A7</b> Copperto SuperKings</span><span><b>A8</b> MB Graphics Royals</span><span><b>A9</b> Espro XI</span>
     </div>
-  </div>
-
-    <!-- ── DAY 2 ──────────────────────────────────── -->
-  <div class="day-block fade-in d2">
-    <input type="checkbox" id="day2" class="day-toggle" />
-    <label for="day2" class="day-header">
-      <div class="day-icon">🏆</div>
-      <div class="day-title-wrap">
-        <div class="day-title">Day 2 — Sunday</div>
-        <div class="day-subtitle">27 Dec</div>
-      </div>
-      <span class="day-badge">16 Matches</span>
-      <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-    </label>
-    <div class="day-body">
-      <div class="day-body-inner">
-        <table class="match-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Time</th>
-              <th>Fixture</th>
-            </tr>
-          </thead>
-          <tbody>
-            
-            <tr>
-              <td class="td-num">18</td>
-              <td class="td-time"><span class="time-pill">7:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A2</span><span class="vs-sep">vs</span><span class="team-tag">A9</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">19</td>
-              <td class="td-time"><span class="time-pill">8:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A3</span><span class="vs-sep">vs</span><span class="team-tag">A12</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">20</td>
-              <td class="td-time"><span class="time-pill">9:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A4</span><span class="vs-sep">vs</span><span class="team-tag">A11</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">21</td>
-              <td class="td-time"><span class="time-pill">10:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A5</span><span class="vs-sep">vs</span><span class="team-tag">A14</span></td>
-            </tr>
-            <tr>
-              <td class="td-num">22</td>
-              <td class="td-time"><span class="time-pill">11:00 PM</span></td>
-              <td class="td-fixture"><span class="team-tag">A6</span><span class="vs-sep">vs</span><span class="team-tag">A13</span></td>
-            </tr>
-          
-              <tr>
-                  <td class="td-num">23</td>
-                  <td class="td-time"><span class="time-pill">9:00 AM</span></td>
-                  <td class="td-fixture"><span class="team-tag">A7</span><span class="vs-sep">vs</span><span class="team-tag">A16</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">24</td>
-                  <td class="td-time"><span class="time-pill">10:00 AM</span></td>
-                  <td class="td-fixture"><span class="team-tag">A8</span><span class="vs-sep">vs</span><span class="team-tag">A15</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">25</td>
-                  <td class="td-time"><span class="time-pill">11:30 AM</span></td>
-                  <td class="td-fixture">TB1 — <span class="team-tag">Rank 1</span><span class="vs-sep">vs</span><span class="team-tag">Rank 4</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">26</td>
-                  <td class="td-time"><span class="time-pill">12:30 PM</span></td>
-                  <td class="td-fixture">TB2 — <span class="team-tag">Rank 2</span><span class="vs-sep">vs</span><span class="team-tag">Rank 3</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">27</td>
-                  <td class="td-time"><span class="time-pill">1:30 PM</span></td>
-                  <td class="td-fixture">BB1 — <span class="team-tag">Rank 5</span><span class="vs-sep">vs</span><span class="team-tag">Rank 8</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">28</td>
-                  <td class="td-time"><span class="time-pill">2:30 PM</span></td>
-                  <td class="td-fixture">BB2 — <span class="team-tag">Rank 6</span><span class="vs-sep">vs</span><span class="team-tag">Rank 7</span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">29</td>
-                  <td class="td-time"><span class="time-pill">4:00 PM</span></td>
-                  <td class="td-fixture">Elim1 — <span class="team-tag">TB1 <small>Loser</small></span><span class="vs-sep">vs</span><span class="team-tag">BB2 <small>Winner</small></span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">30</td>
-                  <td class="td-time"><span class="time-pill">5:00 PM</span></td>
-                  <td class="td-fixture">Elim2 — <span class="team-tag">TB2 <small>Loser</small></span><span class="vs-sep">vs</span><span class="team-tag">BB1 <small>Winner</small></span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">31</td>
-                  <td class="td-time"><span class="time-pill">6:30 PM</span></td>
-                  <td class="td-fixture">SF1 — <span class="team-tag">TB1 <small>Winner</small></span><span class="vs-sep">vs</span><span class="team-tag">Elim2 <small>Winner</small></span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">32</td>
-                  <td class="td-time"><span class="time-pill">7:30 PM</span></td>
-                  <td class="td-fixture">SF2 — <span class="team-tag">TB2 <small>Winner</small></span><span class="vs-sep">vs</span><span class="team-tag">Elim1 <small>Winner</small></span></td>
-              </tr>
-              <tr>
-                  <td class="td-num">33</td>
-                  <td class="td-time"><span class="time-pill">9:00 PM</span></td>
-                  <td class="td-fixture">🏆 <strong style="color:var(--gold)">GRAND FINALE</strong></td>
-              </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
+  </section>
 </div>
 
 <!-- ══ FOOTER ═══════════════════════════════════════ -->
-<footer>
-    <p style="margin-top:5px;">Official Tournament Schedule &nbsp;•&nbsp; &copy; RPL Committee</p>
-    <p>Designed with ❤️ by <span class="pill pill-gold">Amit Gandhi</span></p>
-</footer>
+<footer><p>RPL 2026 • SEASON 08</p></footer>
 
 <script>
   const io = new IntersectionObserver((entries) => {
