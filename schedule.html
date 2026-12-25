@@ -449,6 +449,16 @@
     .d3 { animation-delay:.24s; } .d4 { animation-delay:.32s; }
   
     .hero { padding-top: 18px; padding-bottom: 20px; background: #09152c; }
+    .hero-logo-wrap { position:relative; z-index:2; margin:0 auto 14px; width:min(112px,28vw); height:min(112px,28vw); border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 32px rgba(245,197,24,.35); overflow:hidden; background:#0d1117; }
+    .hero-logo-wrap img { width:100%; height:100%; object-fit:contain; }
+    .hero .badge { margin-bottom:12px; }
+    .hero .hero-title { font-size:clamp(1.8rem,6vw,3rem); line-height:1.05; }
+    .hero-meta { position:relative; z-index:2; display:flex; justify-content:center; flex-wrap:wrap; gap:8px 18px; margin-top:14px; color:#cbd5e1; font:500 .82rem var(--font-ui); }
+    .hero-meta strong { color:#fff; }
+    .title-sponsor-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; padding:12px 16px; background:#101d35; border-top:1px solid rgba(245,197,24,.2); border-bottom:1px solid rgba(245,197,24,.2); font-family:var(--font-ui); text-align:center; }
+    .title-sponsor-label { color:#f6c34b; font-size:.72rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+    .title-sponsor-names { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; color:#fff; font-size:.9rem; font-weight:700; }
+    .title-sponsor-divider { color:#d9468b; }
     .hero-title { color: var(--gold); -webkit-text-fill-color: var(--gold); font-family: var(--font-ui); font-weight:800; letter-spacing:1px; font-size:clamp(2rem,7vw,2.8rem); }
     .hero-divider { width: min(740px,90%); height:3px; background:#d9468b; margin-top:18px; }
     .schedule-container { max-width:790px; padding-top:0; }
@@ -471,7 +481,9 @@
     .team-directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 12px; }
     .team-directory-grid span { font:600 .72rem var(--font-ui); color:#f1f5f9; }
     .team-directory-grid b { margin-right:5px; }
-    footer { border:0; padding:18px 12px; font-size:.7rem; font-weight:700; }
+    footer { border-top:1px solid var(--border); padding:20px 12px; font-size:.76rem; font-weight:600; line-height:1.8; }
+    footer p + p { margin-top:4px; }
+    footer .pill-gold { color:var(--gold); background:rgba(245,197,24,.12); border:1px solid rgba(245,197,24,.25); border-radius:30px; padding:2px 9px; }
     @media(max-width:520px) {
       .schedule-container { padding-left:12px; padding-right:12px; }
       .schedule-day .match-table td { padding:12px 7px; }
@@ -502,11 +514,27 @@
 <!-- ══ HERO ═════════════════════════════════════════ -->
 <header class="hero">
   <div class="pitch-lines"></div>
-  <h1 class="hero-title fade-in d2">RPL 2026</h1>
-  <h2 style="position:relative;z-index:2;color:#fff;font-family:var(--font-ui);font-size:clamp(1.1rem,4vw,1.5rem);margin-top:8px;">RAMSEEN PREMIUM LEAGUE</h2>
-  <p class="hero-sub fade-in d3" style="margin-top:10px;">SEASON 08 &nbsp;•&nbsp; MATCH SCHEDULE</p>
-  <div class="hero-divider fade-in d4"></div>
+  <div class="hero-logo-wrap fade-in">
+    <img src="/public/RPL_Logo.png" alt="RPL Logo" />
+  </div>
+  <div class="badge">📝 Player Registration</div>
+  <h1 class="hero-title">RAMSEEN PREMIER LEAGUE</h1>
+  <p class="hero-sub" style="margin-top:2px; opacity:.75;">Season 8</p>
+  <div class="hero-meta">
+    <span>📅 <strong>26-27 December 2026</strong></span>
+    <span>📍 <strong>Downtown</strong></span>
+    <span>⏳ Register by <strong>20 October 2026</strong></span>
+  </div>
+  <div class="hero-divider"></div>
 </header>
+<div class="title-sponsor-bar">
+  <span class="title-sponsor-label">Title Sponsor</span>
+  <span class="title-sponsor-names">
+    <span>Oswal Jewellers</span>
+    <span class="title-sponsor-divider">|</span>
+    <span>Kuldevee Developers</span>
+  </span>
+</div>
 <!-- ══ MATCH SCHEDULE ═══════════════════════════════ -->
 <div class="container schedule-container">
   <section class="schedule-day">
@@ -549,7 +577,10 @@
 </div>
 
 <!-- ══ FOOTER ═══════════════════════════════════════ -->
-<footer><p>RPL 2026 • SEASON 08</p></footer>
+<footer>
+  <p>Official Player Registration &nbsp;•&nbsp; &copy; RPL Committee</p>
+  <p>Designed with ❤️ by <span class="pill pill-gold">Amit Gandhi</span></p>
+</footer>
 
 <script>
   const io = new IntersectionObserver((entries) => {
